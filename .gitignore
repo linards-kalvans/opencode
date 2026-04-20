@@ -4,3 +4,4 @@ package-lock.json
 bun.lock
 .gitignore
 .worktrees/
+opencode.env

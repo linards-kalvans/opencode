@@ -1,0 +1,90 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "llamapcpp": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "llama.cpp (local)",
+      "options": {
+        "baseURL": "http://192.168.3.249:8131/v1",
+        "apiKey": "ollama"
+      },
+      "models": {
+        "gemma4-96k": {
+          "name": "gemma4-96k",
+          "tools": true,
+          "limit": {
+            "context": 131072,
+            "output": 65536
+          },
+          "options": {
+            "thinking": {
+              "type": "enabled",
+              "budgetTokens": 8192
+            },
+            "max_tokens": 65536,
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 20,
+            "presence_penalty": 1.5
+          }
+        }
+      }
+    }
+  },
+  "model": "llamapcpp/gemma4-96k",
+  "autoupdate": true,
+  "server": {
+    "hostname": "127.0.0.1"
+  },
+  "compaction": {
+    "enabled": true
+  },
+  "plugin": ["superpowers@git+https://github.com/obra/superpowers.git"],
+  "mcp": {
+    "filesystem": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/home/linards"
+      ]
+    },
+    "context7": {
+      "type": "remote",
+      "url": "https://mcp.context7.com/mcp",
+      "headers": {
+        "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}"
+      }
+    }
+  },
+  "agent": {
+    "build": { "disable": true },
+    "plan": { "disable": true },
+    "pm-arch": {
+      "mode": "primary",
+      "model": "openai/gpt-5.4",
+      "plan": { "temperature": 0.1 },
+      "creative": { "temperature": 0.8 },
+      "color": "#4A90E2",
+      "description": "PM and Architect. Refines requirements with you, produces implementation plans, delegates to test-engineer and software-engineer subagents, reviews their output.",
+      "prompt": "{file:./prompts/pm-arch.md}",
+      "permission": {
+        "edit": "ask",
+        "bash": {
+          "*": "allow",
+          "grep *": "allow",
+          "find *": "allow",
+          "cat *": "allow"
+        },
+        "task": {
+          "*": "deny",
+          "test-engineer": "allow",
+          "software-engineer": "allow",
+          "docs-writer": "allow",
+          "code-reviewer": "allow"
+        }
+      }
+    }
+  }
+}
