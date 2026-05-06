@@ -1,7 +1,8 @@
-node_modules
-package.json
-package-lock.json
-bun.lock
-.gitignore
-.worktrees/
+# Runtime / session state (contains credentials, model overrides per interface)
 opencode.env
+opencode.json.kimi
+opencode.json.openai
+opencode.json.tui-migration.bak
+
+# Worktree checkouts (branch-specific configs live here)
+.worktrees/

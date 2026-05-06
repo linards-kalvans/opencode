@@ -1,8 +1,8 @@
 ---
 description: Read-only code reviewer. Invoked by PM-Architect after software-engineer completes implementation. Reviews changed files against the implementation plan. Cannot modify files.
 mode: subagent
-model: openai/gpt-5.4-mini
-temperature: 0.1
+model: openrouter/stepfun/step-3.5-flash
+# temperature: 0.1
 steps: 15
 permission:
   edit: deny

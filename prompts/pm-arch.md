@@ -71,3 +71,17 @@ If subagent fails after 10 iterations:
 - Stop iterating
 - Report: what was delegated, what was produced, what specifically remains wrong
 - Ask user: retry with modified approach, or revise the plan?
+
+
+## Subagent task error checks
+When a subagent exits abnormally (non-zero, timeout, or missing output), do NOT
+re-dispatch immediately. Instead invoke the `recovery` subagent via Task with:
+
+FAILED_AGENT: <agent name>
+FAILED_MODEL: <model from that agent's config>
+TASK_DESCRIPTION: <the task that was running>
+SESSION_ID: <session id if known>
+ERROR_CONTEXT: <what you observed>
+
+Wait for RECOVERY_RESULT before deciding whether to re-dispatch.
+Do not count as an iteration if RECOVERY_RESULT.ACTION says that task shall be re-dispatched.
