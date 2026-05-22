@@ -35,6 +35,24 @@ Out of scope:
 - DuckDB
 - scikit-learn
 
+## Artifact layout
+All research artifacts live under `analysis/<task-slug>/` with one
+subdirectory per stage. `<task-slug>` is a short kebab-case identifier
+agreed with the user during research-lead Phase 0 (e.g. `churn-2026q2`).
+
+```
+analysis/<task-slug>/
+  profile/   # data-profiler:   schema, quality reports, distribution plots
+  stats/     # stats-researcher: hypothesis plans, test scripts, results
+  features/  # feature-engineer: scikit-learn pipelines, encoders
+  models/    # model-trainer:   training scripts, serialized models, metrics
+  reports/   # report-writer:   EDA, modeling, exec-summary markdown
+```
+
+Each specialist writes only into its own stage directory. Cross-stage
+references use relative paths. The `artifacts` field of every handoff YAML
+lists the files produced this run.
+
 ## Validation
 - `pytest tests/test_agent_setup.py -q`
 - `python -m json.tool opencode.json >/dev/null`

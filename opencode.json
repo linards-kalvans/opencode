@@ -116,7 +116,8 @@
           "stats-researcher": "allow",
           "feature-engineer": "allow",
           "model-trainer": "allow",
-          "report-writer": "allow"
+          "report-writer": "allow",
+          "recovery": "allow"
         }
       }
     }
