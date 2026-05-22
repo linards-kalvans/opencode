@@ -90,6 +90,35 @@
           "recovery": "allow"
         }
       }
+    },
+    "research-lead": {
+      "mode": "primary",
+      "model": "openai/gpt-5.4",
+      "plan": { "temperature": 0.1 },
+      "creative": { "temperature": 0.6 },
+      "color": "#2E8B57",
+      "description": "Research lead for dataset-driven analysis. Plans work, delegates to analysis specialists, and synthesizes final reports.",
+      "prompt": "{file:./agents/research-lead.md}",
+      "permission": {
+        "edit": "ask",
+        "bash": {
+          "*": "allow",
+          "grep *": "allow",
+          "find *": "allow",
+          "cat *": "allow",
+          "python *": "allow",
+          "pytest *": "allow",
+          "uv *": "allow"
+        },
+        "task": {
+          "*": "deny",
+          "data-profiler": "allow",
+          "stats-researcher": "allow",
+          "feature-engineer": "allow",
+          "model-trainer": "allow",
+          "report-writer": "allow"
+        }
+      }
     }
   }
 }

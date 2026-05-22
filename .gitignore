@@ -6,3 +6,7 @@ opencode.json.tui-migration.bak
 
 # Worktree checkouts (branch-specific configs live here)
 .worktrees/
+
+# Python tooling caches
+__pycache__/
+.pytest_cache/

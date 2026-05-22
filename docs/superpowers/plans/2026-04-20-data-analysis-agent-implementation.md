@@ -551,7 +551,7 @@ git commit -m "feat: add research lead agent"
 ---
 description: Profiles datasets for schema, quality, distributions, anomalies, and leakage hints before downstream modeling.
 mode: subagent
-model: llamapcpp/gemma4-96k
+model: llamapcpp/qwen35-a3b
 temperature: 0.8
 ---
 
@@ -582,7 +582,7 @@ Return: `summary`, `assumptions`, `methods`, `key_findings`, `artifacts`, `risks
 ---
 description: Designs hypotheses, experiment framing, and statistical test plans for analysis tasks with inferential questions.
 mode: subagent
-model: llamapcpp/gemma4-96k
+model: llamapcpp/qwen35-a3b
 temperature: 0.7
 ---
 
@@ -635,7 +635,7 @@ git commit -m "feat: add profiling and stats agents"
 ---
 description: Proposes reproducible features, encodings, imputations, and leakage-aware preprocessing for tabular ML workflows.
 mode: subagent
-model: llamapcpp/gemma4-96k
+model: llamapcpp/qwen35-a3b
 temperature: 0.8
 ---
 
@@ -659,7 +659,7 @@ Return: `summary`, `assumptions`, `methods`, `key_findings`, `artifacts`, `risks
 ---
 description: Trains and evaluates baseline classical machine-learning models for tabular datasets using reproducible validation logic.
 mode: subagent
-model: llamapcpp/gemma4-96k
+model: llamapcpp/qwen35-a3b
 temperature: 0.7
 ---
 
@@ -689,7 +689,7 @@ Return: `summary`, `assumptions`, `methods`, `key_findings`, `artifacts`, `risks
 ---
 description: Converts structured analysis outputs into EDA reports, modeling summaries, and executive summaries without adding unsupported claims.
 mode: subagent
-model: llamapcpp/gemma4-96k
+model: llamapcpp/qwen35-a3b
 temperature: 0.9
 ---
 
