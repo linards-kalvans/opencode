@@ -480,7 +480,7 @@ git commit -m "docs: add research agent contracts"
 ---
 description: Orchestrates data analysis and research work across EDA, statistics, feature design, modeling, and final synthesis. Use for dataset-driven analysis requests that need planning and delegation.
 mode: primary
-model: openai/gpt-5.4
+model: openai/gpt-5.5
 temperature: 0.2
 ---
 
@@ -732,7 +732,7 @@ Insert this object alongside existing `pm-arch` entry:
 ```json
 "research-lead": {
   "mode": "primary",
-  "model": "openai/gpt-5.4",
+  "model": "openai/gpt-5.5",
   "plan": { "temperature": 0.1 },
   "creative": { "temperature": 0.6 },
   "color": "#2E8B57",

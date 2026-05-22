@@ -65,7 +65,7 @@
     "plan": { "disable": true },
     "pm-arch": {
       "mode": "primary",
-      "model": "openai/gpt-5.4",
+      "model": "openai/gpt-5.5",
       "plan": { "temperature": 0.1 },
       "creative": { "temperature": 0.8 },
       "color": "#4A90E2",
@@ -93,7 +93,7 @@
     },
     "research-lead": {
       "mode": "primary",
-      "model": "openai/gpt-5.4",
+      "model": "openai/gpt-5.5",
       "plan": { "temperature": 0.1 },
       "creative": { "temperature": 0.6 },
       "color": "#2E8B57",
