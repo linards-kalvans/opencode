@@ -2,7 +2,8 @@
 description: Read-only code reviewer. Invoked by PM-Architect after software-engineer completes implementation. Reviews changed files against the implementation plan. Cannot modify files.
 mode: subagent
 model: openrouter/deepseek/deepseek-v4-flash
-# temperature: 0.1
+temperature: 1.0
+top_p: 0.95
 steps: 15
 permission:
   edit: deny

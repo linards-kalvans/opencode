@@ -16,8 +16,8 @@ Default OpenCode `build` and `plan` agents are **disabled**. The primary agent i
 
 Subagents (all in `agents/`, all with `task: "*" deny` so they cannot recurse):
 
-- `test-engineer` — writes failing tests first (RED phase)
-- `software-engineer` — implements to make tests pass (GREEN phase); local `llamapcpp/qwen35-a3b` model
+- `test-engineer` — writes failing tests first (RED phase); `openrouter/deepseek/deepseek-v4-pro`
+- `software-engineer` — implements to make tests pass (GREEN phase); `openrouter/deepseek/deepseek-v4-pro`
 - `code-reviewer` — read-only review, terse `[SEVERITY] file:line — problem. fix.` format
 - `docs-writer` — markdown-only edits (`docs/**`, `*.md`)
 - `recovery` — invoked by `pm-arch` when a subagent crashes/times out; classifies failure as LOCAL (qwen35 on the `llm` host via Tailscale) vs REMOTE and writes a debug report under `~/.local/share/opencode/log/`

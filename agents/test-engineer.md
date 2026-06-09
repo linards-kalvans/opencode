@@ -1,12 +1,8 @@
 ---
 description: Writes tests based on an implementation plan using TDD. Tests are written before implementation and must fail before any business logic exists. Write access restricted to test files only.
 mode: subagent
-model: llamapcpp/qwen35-a3b
-temperature: 0.6
-top_p: 0.95
-top_k: 20
-min_p: 0.0
-presence_penalty: 0.0
+model: openrouter/deepseek/deepseek-v4-pro
+temperature: 0.7
 steps: 60
 permission:
   edit:

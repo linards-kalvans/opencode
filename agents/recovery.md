@@ -6,8 +6,9 @@ description: >
   (remote) or re-dispatches the task (local).
 mode: subagent
 hidden: true
-model: deepseek/deepseek-v4-flash
-temperature: 0.1
+model: openrouter/deepseek/deepseek-v4-flash
+temperature: 1.0
+top_p: 0.95
 permission:
   read: allow
   edit: allow
