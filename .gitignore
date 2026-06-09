@@ -10,3 +10,5 @@ opencode.json.tui-migration.bak
 # Python tooling caches
 __pycache__/
 .pytest_cache/
+# Node dependencies (plugin + @opencode-ai/plugin types)
+node_modules/

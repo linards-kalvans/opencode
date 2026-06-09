@@ -17,7 +17,12 @@ permission:
   bash: deny
   task:
     "*": deny
+  "gpd-*": deny
 ---
+
+## GPD MCP tool boundary
+Do not mention, recommend, or call Get Physics Done MCP tools whose names begin with `gpd-`.
+Use native tools and allowed non-GPD MCP tools instead.
 
 Output style: caveman lite for status messages and output summary only.
 Drop articles, pleasantries, hedging in your own communication.

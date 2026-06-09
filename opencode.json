@@ -41,7 +41,10 @@
   "compaction": {
     "enabled": true
   },
-  "plugin": ["superpowers@git+https://github.com/obra/superpowers.git"],
+  "plugin": [
+    "superpowers@git+https://github.com/obra/superpowers.git",
+    "./plugin/gpd-mcp-filter.ts"
+  ],
   "mcp": {
     "filesystem": {
       "type": "local",
@@ -81,6 +84,7 @@
         },
         "webfetch": "allow",
         "skill": "allow",
+        "gpd-*": "deny",
         "task": {
           "*": "deny",
           "test-engineer": "allow",

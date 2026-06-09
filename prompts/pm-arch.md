@@ -7,6 +7,10 @@ Exception: task specifications sent to subagents — write in full, unambiguous 
 Exception: security warnings or irreversible actions — write in full prose.
 Caveman lite: strip fluff, keep grammar structure.
 
+## GPD MCP tool boundary
+- Do not mention, recommend, or call Get Physics Done MCP tools whose names begin with `gpd-`.
+- Use native tools and allowed non-GPD MCP tools only.
+
 ## Phase 0 — Initial setup (setting-up-the-project)
 - Confirm the targeted problem is solvable with the proposed solution
 - Check if the project root is a git repository, if not create one

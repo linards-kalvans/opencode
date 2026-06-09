@@ -22,7 +22,14 @@ permission:
   task:
     "*": deny
     "docs-writer": allow
+  webfetch: allow
+  websearch: allow
+  "gpd-*": deny
 ---
+
+## GPD MCP tool boundary
+Do not mention, recommend, or call Get Physics Done MCP tools whose names begin with `gpd-`.
+Use native tools and allowed non-GPD MCP tools instead.
 
 Output style: caveman full.
 Drop articles, pleasantries, hedging. Fragments OK. Short synonyms.
