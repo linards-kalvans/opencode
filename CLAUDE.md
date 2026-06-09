@@ -1,0 +1,79 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repo is
+
+This directory (`/home/linards/.config/opencode/`) is the user's **OpenCode runtime config**, not a typical application repo. It defines a multi-agent workflow plus a local TypeScript plugin that filters MCP tools. Treat changes here as live configuration — they affect every OpenCode session on this machine.
+
+`main.py` and `pyproject.toml` exist only as a uv-managed scratchpad; they are not the substance of the repo.
+
+## Architecture
+
+### Multi-agent workflow (`opencode.json` + `agents/*.md`)
+
+Default OpenCode `build` and `plan` agents are **disabled**. The primary agent is **`pm-arch`** (PM + Architect, prompt at `prompts/pm-arch.md`). It is the only agent the user talks to directly and the only one allowed to spawn subagents.
+
+Subagents (all in `agents/`, all with `task: "*" deny` so they cannot recurse):
+
+- `test-engineer` — writes failing tests first (RED phase)
+- `software-engineer` — implements to make tests pass (GREEN phase); local `llamapcpp/qwen35-a3b` model
+- `code-reviewer` — read-only review, terse `[SEVERITY] file:line — problem. fix.` format
+- `docs-writer` — markdown-only edits (`docs/**`, `*.md`)
+- `recovery` — invoked by `pm-arch` when a subagent crashes/times out; classifies failure as LOCAL (qwen35 on the `llm` host via Tailscale) vs REMOTE and writes a debug report under `~/.local/share/opencode/log/`
+
+Fixed delegation order from `pm-arch`: **tests → implementation → docs**. Two-stage review (spec compliance, then quality) after each subagent returns. Max 10 iterations per stage before escalation.
+
+When editing these prompts: the caveman-lite output style and the GPD MCP tool boundary block (see below) are intentional — don't normalize them away.
+
+### GPD MCP filter plugin (`plugin/gpd-mcp-filter.ts`)
+
+Registered in `opencode.json` under `plugin`. Three-layer block of `gpd-*` MCP tools for the agents in `TARGET_AGENTS`:
+
+1. Per-agent `"gpd-*": deny` in each agent's frontmatter (config layer)
+2. Prompt-level instruction injected via `experimental.chat.system.transform` hook
+3. Fail-closed runtime block in `tool.execute.before` (throws if a target agent calls a `gpd-*` tool)
+
+If you add a new subagent, also add its name to `TARGET_AGENTS` in `plugin/gpd-mcp-filter.ts` **and** its test in `plugin/gpd-mcp-filter.test.ts`, otherwise the block won't apply.
+
+### MCP servers (`opencode.json`)
+
+- `filesystem` — grants `/home/linards` read/write to MCP. Wide surface; subagent `task: * deny` is the main mitigation. See `SECURITY.md` before narrowing.
+- `context7` — remote docs MCP, API key from `opencode.env`.
+
+## Commands
+
+### Plugin (TypeScript, runs under Bun)
+
+```bash
+cd plugin && bun test                                  # run all plugin tests
+cd plugin && bun test gpd-mcp-filter.test.ts           # single file
+```
+
+The plugin is loaded directly from source by OpenCode — no build step. Edits take effect on the next OpenCode session start.
+
+### Python scratchpad
+
+Per global rules: always use `uv`. Do **not** edit `pyproject.toml` directly.
+
+```bash
+uv sync                  # install deps (pytest)
+uv run pytest            # run tests (none yet — placeholder project)
+uv add <pkg>             # add a dep
+```
+
+### Validating config changes
+
+```bash
+python -m json.tool opencode.json > /dev/null          # JSON syntax check
+```
+
+There is no lint/format step configured for this repo.
+
+## Conventions specific to this repo
+
+- **Never commit `opencode.env`, `opencode.json.kimi`, or `opencode.json.openai`** — they hold credentials and per-interface model overrides. They are gitignored. New secret-bearing variants follow the same pattern.
+- **`.worktrees/` is gitignored** — branch-specific configs live there during parallel work.
+- **Plans and specs** for non-trivial changes go in `docs/superpowers/plans/` and `docs/superpowers/specs/` with `YYYY-MM-DD-<topic>` filenames (see existing examples). `pm-arch` uses the `superpowers:writing-plans` skill to produce these.
+- **GPD MCP tool boundary**: when editing any agent prompt under `agents/` or `prompts/pm-arch.md`, keep the explicit "do not mention, recommend, or call `gpd-*` tools" block. It backs up the plugin's runtime block.
+- **Caveman-lite output style** in agent prompts is intentional (token economy on local model). Do not rewrite it into full prose. Exceptions are already called out in the prompts themselves (security warnings, task specs to subagents, documentation content).
