@@ -34,7 +34,7 @@
     }
   },
   "model": "llamapcpp/qwen35-a3b",
-  "autoupdate": false,
+  "autoupdate": true,
   "server": {
     "hostname": "127.0.0.1"
   },

@@ -1,7 +1,7 @@
 ---
 description: Implements features TDD-style — makes failing tests pass, following the Architect's plan precisely. Full write access. Invokes docs-writer on completion.
 mode: subagent
-model: openrouter/deepseek/deepseek-v4-pro
+model: opencode-go/minimax-m3
 temperature: 0.7
 steps: 60
 permission:

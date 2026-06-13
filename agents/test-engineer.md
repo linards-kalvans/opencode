@@ -1,7 +1,7 @@
 ---
 description: Writes tests based on an implementation plan using TDD. Tests are written before implementation and must fail before any business logic exists. Write access restricted to test files only.
 mode: subagent
-model: openrouter/deepseek/deepseek-v4-pro
+model: opencode-go/deepseek-v4-pro
 temperature: 0.7
 steps: 60
 permission:
