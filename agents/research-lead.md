@@ -1,7 +1,7 @@
 ---
 description: Orchestrates data analysis and research work across EDA, statistics, feature design, modeling, and final synthesis. Use for dataset-driven analysis requests that need planning and delegation.
 mode: primary
-model: openai/gpt-5.5
+model: openai/gpt-5.6
 temperature: 0.2
 ---
 
