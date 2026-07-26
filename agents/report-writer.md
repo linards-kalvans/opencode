@@ -1,7 +1,7 @@
 ---
 description: Converts structured analysis outputs into EDA reports, modeling summaries, and executive summaries without adding unsupported claims.
 mode: subagent
-model: llamapcpp/qwen35-a3b
+model: opencode-go/qwen3.7-plus
 temperature: 0.6
 top_p: 0.95
 top_k: 20

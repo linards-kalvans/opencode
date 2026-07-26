@@ -1,7 +1,7 @@
 ---
 description: Designs hypotheses, experiment framing, and statistical test plans for analysis tasks with inferential questions.
 mode: subagent
-model: llamapcpp/qwen35-a3b
+model: opencode-go/glm-5.2
 temperature: 0.6
 top_p: 0.95
 top_k: 20

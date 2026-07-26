@@ -1,7 +1,7 @@
 ---
 description: Trains and evaluates baseline classical machine-learning models for tabular datasets using reproducible validation logic.
 mode: subagent
-model: llamapcpp/qwen35-a3b
+model: opencode-go/kimi-k2.7-code
 temperature: 0.6
 top_p: 0.95
 top_k: 20

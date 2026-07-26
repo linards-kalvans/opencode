@@ -1,7 +1,7 @@
 ---
 description: Proposes reproducible features, encodings, imputations, and leakage-aware preprocessing for tabular ML workflows.
 mode: subagent
-model: llamapcpp/qwen35-a3b
+model: opencode-go/kimi-k2.7-code
 temperature: 0.6
 top_p: 0.95
 top_k: 20
