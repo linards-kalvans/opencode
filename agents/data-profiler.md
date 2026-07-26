@@ -8,8 +8,13 @@ top_k: 20
 steps: 30
 permission:
   edit:
-    "analysis/**": allow
+    "analysis/*/profile/**": allow
     "*": deny
+  read: allow
+  glob: allow
+  grep: allow
+  list: allow
+  external_directory: allow
   bash:
     "*": deny
     "python *": allow
@@ -48,8 +53,10 @@ hypothesis tests — those are downstream specialists.
 
 ## Output contract
 Emit the handoff contract defined in `docs/agent-contracts/data-analysis-handoff.md`.
-Use exactly its YAML structure with required fields: `summary`, `assumptions`,
-`methods`, `key_findings`, `artifacts`, `risks`, `recommended_next_steps`.
+Use its canonical YAML structure and evidence rules.
+If a required input, approved dataset access, or required upstream handoff is
+missing, emit the canonical `status: blocked` handoff. State what is missing,
+do not infer a finding, and name the concrete unblock action.
 
 ## Artifacts
 Write all artifacts under `analysis/<task-slug>/profile/` per the layout in
@@ -66,6 +73,7 @@ Write all artifacts under `analysis/<task-slug>/profile/` per the layout in
 
 ## Anti-hallucination rule
 Every numerical claim — row count, missingness %, unique value count,
-correlation, quantile, anomaly count — must be accompanied in the same
-output by the bash invocation that produced it and its raw stdout. If you
-cannot show the command and its output, do not report the number.
+correlation, quantile, anomaly count — must cite a canonical `evidence` item.
+Its stage-local evidence artifact must contain the bash invocation that
+produced it and its raw stdout. If you cannot provide that evidence, do not
+report the number.

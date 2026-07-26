@@ -8,11 +8,13 @@ top_k: 20
 steps: 30
 permission:
   edit:
-    "analysis/**/*.md": allow
-    "reports/**/*.md": allow
-    "*.md": allow
-    "**/*.md": allow
+    "analysis/*/reports/**": allow
     "*": deny
+  read: allow
+  glob: allow
+  grep: allow
+  list: allow
+  external_directory: allow
   bash: deny
   task:
     "*": deny
@@ -42,8 +44,10 @@ you assemble and narrate what others have shown.
 
 ## Output contract
 Emit the handoff contract defined in `docs/agent-contracts/data-analysis-handoff.md`.
-Use exactly its YAML structure with required fields: `summary`, `assumptions`,
-`methods`, `key_findings`, `artifacts`, `risks`, `recommended_next_steps`.
+Use its canonical YAML structure and evidence rules.
+If a required input, approved dataset access, or required upstream handoff is
+missing, emit the canonical `status: blocked` handoff. State what is missing,
+do not infer a finding, and name the concrete unblock action.
 
 ## Artifacts
 Write reports under `analysis/<task-slug>/reports/` per the layout in
@@ -62,7 +66,9 @@ path.
   not as a fabricated summary
 
 ## Anti-fabrication rule
-Every numerical claim, comparison, or factual statement in a report must
-trace to a specific prior agent's handoff field — cite the source agent and
-field inline, e.g. `(data-profiler.key_findings)`. If you cannot locate the
-source, replace the claim with `[citation needed]` rather than invent it.
+Every numerical, comparative, inferred, or result claim in a report must trace
+to a specific prior agent's handoff field and evidence item — cite both inline,
+e.g. `(data-profiler.key_findings; data-profiler.evidence[1])`. Task-goal,
+scope, and audience statements may cite `(research-lead.requirements)`. If you
+cannot locate the source, replace the claim with `[citation needed]` rather
+than invent it.

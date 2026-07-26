@@ -106,13 +106,9 @@
       "permission": {
         "edit": "ask",
         "bash": {
-          "*": "allow",
-          "grep *": "allow",
-          "find *": "allow",
-          "cat *": "allow",
-          "python *": "allow",
-          "pytest *": "allow",
-          "uv *": "allow"
+          "*": "ask",
+          "git rev-parse *": "allow",
+          "git status *": "allow"
         },
         "task": {
           "*": "deny",

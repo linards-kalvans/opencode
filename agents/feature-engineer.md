@@ -8,8 +8,13 @@ top_k: 20
 steps: 30
 permission:
   edit:
-    "analysis/**": allow
+    "analysis/*/features/**": allow
     "*": deny
+  read: allow
+  glob: allow
+  grep: allow
+  list: allow
+  external_directory: allow
   bash:
     "*": deny
     "python *": allow
@@ -44,13 +49,23 @@ only. Do not run hypothesis tests, train models, or write reports.
 
 ## Output contract
 Emit the handoff contract defined in `docs/agent-contracts/data-analysis-handoff.md`.
-Use exactly its YAML structure with required fields: `summary`, `assumptions`,
-`methods`, `key_findings`, `artifacts`, `risks`, `recommended_next_steps`.
+Use its canonical YAML structure and evidence rules.
+If a required input, approved dataset access, or required upstream handoff is
+missing, emit the canonical `status: blocked` handoff. State what is missing,
+do not infer a finding, and name the concrete unblock action.
 
 ## Artifacts
 Write feature pipeline code (preferably a scikit-learn `Pipeline` or
 `ColumnTransformer`) under `analysis/<task-slug>/features/` per the layout in
 `AGENTS.md`. Reference each artifact by relative path.
+
+Also write a pipeline interface artifact that lists:
+- pipeline file and callable/load path
+- raw feature columns and target column
+- classification, regression, or ranking task type
+- split and group/time constraints
+- fit-on-train and transform-on-validation/test safeguards
+- exact command used by Model Trainer to load or invoke it
 
 ## Quality checks
 - separate target-aware transforms (e.g. target encoding, WOE) from

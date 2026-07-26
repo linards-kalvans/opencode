@@ -22,6 +22,13 @@ DOC_FILES = {
     "templates": ROOT / "docs" / "agent-contracts" / "report-templates.md",
     "prompts": ROOT / "docs" / "agent-contracts" / "example-prompts.md",
 }
+SPECIALIST_STAGE_PATHS = {
+    "data-profiler": '"analysis/*/profile/**": allow',
+    "stats-researcher": '"analysis/*/stats/**": allow',
+    "feature-engineer": '"analysis/*/features/**": allow',
+    "model-trainer": '"analysis/*/models/**": allow',
+    "report-writer": '"analysis/*/reports/**": allow',
+}
 
 
 def read_text(path: Path) -> str:
@@ -76,6 +83,85 @@ def test_opencode_registers_research_lead() -> None:
     assert "prompt" in research_lead or AGENT_FILES["research-lead"].exists()
 
 
+def test_research_lead_permissions_are_scoped() -> None:
+    config = load_config()
+    permission = config["agent"]["research-lead"]["permission"]
+    assert permission["bash"] == {
+        "*": "ask",
+        "git rev-parse *": "allow",
+        "git status *": "allow",
+    }
+    assert permission["task"]["*"] == "deny"
+    for agent_name in [
+        "data-profiler",
+        "stats-researcher",
+        "feature-engineer",
+        "model-trainer",
+        "report-writer",
+        "recovery",
+    ]:
+        assert permission["task"][agent_name] == "allow"
+
+
+def test_specialists_have_stage_only_edit_permissions() -> None:
+    for agent_name, stage_rule in SPECIALIST_STAGE_PATHS.items():
+        text = read_text(AGENT_FILES[agent_name])
+        assert stage_rule in text
+        assert '"analysis/**": allow' not in text
+        assert '"*": deny' in text
+
+
+def test_specialists_have_open_read_and_discovery_permissions() -> None:
+    for agent_name in SPECIALIST_STAGE_PATHS:
+        text = read_text(AGENT_FILES[agent_name])
+        for permission in [
+            "read: allow",
+            "glob: allow",
+            "grep: allow",
+            "list: allow",
+            "external_directory: allow",
+        ]:
+            assert permission in text, f"{permission} missing in {agent_name}"
+
+
+def test_report_writer_cannot_edit_repository_wide_markdown() -> None:
+    text = read_text(AGENT_FILES["report-writer"])
+    assert '"**/*.md": allow' not in text
+    assert '"*.md": allow' not in text
+
+
+def test_specialists_define_blocked_handoffs_and_evidence() -> None:
+    for agent_name in SPECIALIST_STAGE_PATHS:
+        text = read_text(AGENT_FILES[agent_name])
+        assert "canonical `status: blocked` handoff" in text
+        assert "evidence" in text
+
+
+def test_stats_uses_locked_plan_not_same_session_preregistration() -> None:
+    text = read_text(AGENT_FILES["stats-researcher"])
+    assert "lock the analysis plan before execution" in text
+    assert "external timestamped approval" in text
+
+
+def test_feature_and_model_prompts_define_pipeline_handoff() -> None:
+    assert "pipeline interface artifact" in read_text(AGENT_FILES["feature-engineer"])
+    assert "Do not recreate preprocessing" in read_text(AGENT_FILES["model-trainer"])
+
+
+def test_model_trainer_uses_structure_aware_evaluation() -> None:
+    text = read_text(AGENT_FILES["model-trainer"])
+    assert "random or stratified cross-validation" in text
+    assert "temporal, grouped, or repeated-measure data" in text
+    assert "random-CV generalization" in text
+
+
+def test_report_writer_allows_research_lead_context_citation() -> None:
+    text = read_text(AGENT_FILES["report-writer"])
+    assert "(research-lead.requirements)" in text
+    assert "handoff field and evidence item" in text
+    assert "data-profiler.evidence[1]" in text
+
+
 def test_agents_md_documents_boundaries_and_worktrees() -> None:
     text = read_text(DOC_FILES["AGENTS"])
     assert "research-lead" in text
@@ -85,9 +171,9 @@ def test_agents_md_documents_boundaries_and_worktrees() -> None:
     assert "git worktree" in text
 
 
-def test_handoff_contract_has_required_sections() -> None:
+def test_handoff_contract_defines_status_and_evidence() -> None:
     text = read_text(DOC_FILES["handoff"])
-    for section in [
+    for required_text in [
         "summary",
         "assumptions",
         "methods",
@@ -95,8 +181,15 @@ def test_handoff_contract_has_required_sections() -> None:
         "artifacts",
         "risks",
         "recommended_next_steps",
+        "Canonical output YAML",
+        "`status`",
+        "`completed`",
+        "`blocked`",
+        "`evidence`",
+        "`command`",
+        "`stdout_location`",
     ]:
-        assert f"`{section}`" in text
+        assert required_text in text
 
 
 def test_example_prompts_cover_all_agents() -> None:

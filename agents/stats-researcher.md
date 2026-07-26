@@ -8,8 +8,13 @@ top_k: 20
 steps: 30
 permission:
   edit:
-    "analysis/**": allow
+    "analysis/*/stats/**": allow
     "*": deny
+  read: allow
+  glob: allow
+  grep: allow
+  list: allow
+  external_directory: allow
   bash:
     "*": deny
     "python *": allow
@@ -47,8 +52,10 @@ draft narrative reports.
 
 ## Output contract
 Emit the handoff contract defined in `docs/agent-contracts/data-analysis-handoff.md`.
-Use exactly its YAML structure with required fields: `summary`, `assumptions`,
-`methods`, `key_findings`, `artifacts`, `risks`, `recommended_next_steps`.
+Use its canonical YAML structure and evidence rules.
+If a required input, approved dataset access, or required upstream handoff is
+missing, emit the canonical `status: blocked` handoff. State what is missing,
+do not infer a finding, and name the concrete unblock action.
 
 ## Artifacts
 Write test scripts, notebooks, and result tables under `analysis/<task-slug>/stats/`
@@ -59,12 +66,15 @@ per the layout in `AGENTS.md`.
 - distinguish exploratory from confirmatory analysis explicitly
 - warn when causal interpretation is not justified (observational design,
   unmeasured confounders, selection effects)
-- pre-register confirmatory tests: hypothesis, test statistic, decision rule,
-  multiple-comparison handling — all stated before running the test
+- lock the analysis plan before execution: hypothesis, test statistic, decision
+  rule, and multiple-comparison handling — all stated before running the test
+- use `pre-registered` only when external timestamped approval or registration
+  is provided
 - prefer scipy.stats and statsmodels; avoid hand-rolled implementations
 
 ## Anti-hallucination rule
 Never report a p-value, test statistic, effect size, confidence interval, or
-power calculation without the bash invocation that produced it and its raw
-stdout in the same output. If a test was not actually run, label the result
-explicitly as `proposed` or `expected`, never as `observed`.
+power calculation without a canonical `evidence` item. Its stage-local evidence
+artifact must contain the bash invocation that produced it and its raw stdout.
+If a test was not actually run, label the result explicitly as `proposed` or
+`expected`, never as `observed`.

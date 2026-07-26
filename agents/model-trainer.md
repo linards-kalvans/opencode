@@ -8,8 +8,13 @@ top_k: 20
 steps: 40
 permission:
   edit:
-    "analysis/**": allow
+    "analysis/*/models/**": allow
     "*": deny
+  read: allow
+  glob: allow
+  grep: allow
+  list: allow
+  external_directory: allow
   bash:
     "*": deny
     "python *": allow
@@ -41,13 +46,20 @@ reports — those belong to other specialists.
 ## Inputs
 - target variable and task type
 - prepared feature pipeline (from feature-engineer)
+- pipeline interface artifact (from feature-engineer)
 - split strategy constraints (random / stratified / time-based / group-based)
 - success metric and any business cost asymmetry
 
+Do not recreate preprocessing outside the provided pipeline. If its interface
+is incomplete or incompatible with the requested evaluation, return blocked
+status and request a revised interface.
+
 ## Output contract
 Emit the handoff contract defined in `docs/agent-contracts/data-analysis-handoff.md`.
-Use exactly its YAML structure with required fields: `summary`, `assumptions`,
-`methods`, `key_findings`, `artifacts`, `risks`, `recommended_next_steps`.
+Use its canonical YAML structure and evidence rules.
+If a required input, approved dataset access, or required upstream handoff is
+missing, emit the canonical `status: blocked` handoff. State what is missing,
+do not infer a finding, and name the concrete unblock action.
 
 ## Artifacts
 Write training scripts, serialized models (`joblib`), metrics JSON, and
@@ -64,7 +76,11 @@ diagnostic plots under `analysis/<task-slug>/models/` per the layout in
   linear and one tree-based model before anything else
 - declare and justify the split strategy *before* training. Random splits are
   wrong for time series, grouped data, or repeated-measure designs
-- report metrics with cross-validation mean ± std, not single-fold numbers
+- for valid random or stratified cross-validation, report fold distribution
+  (mean ± std) and fold count
+- for temporal, grouped, or repeated-measure data, use a declared appropriate
+  held-out, temporal, grouped, or repeated grouped strategy; report the
+  resulting evaluation without claiming random-CV generalization
 - include error analysis — at least confusion-matrix breakdown or residual
   diagnostics — not only headline scores
 - report feature importance or coefficient review with the appropriate caveats
@@ -73,7 +89,7 @@ diagnostic plots under `analysis/<task-slug>/models/` per the layout in
 
 ## Anti-hallucination rule
 Every metric, score, fold result, feature importance value, and confusion
-matrix cell must be accompanied in the same output by the bash invocation
-that produced it and its raw stdout. Do not paraphrase results — paste them.
-If a model was not actually trained, label results explicitly as `expected`
-or `proposed`, never as `observed` or `achieved`.
+matrix cell must cite a canonical `evidence` item. Its stage-local evidence
+artifact must contain the bash invocation that produced it and its raw stdout.
+If a model was not actually trained, label results explicitly as `expected` or
+`proposed`, never as `observed` or `achieved`.
