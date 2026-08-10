@@ -124,6 +124,29 @@ def test_specialists_have_open_read_and_discovery_permissions() -> None:
             assert permission in text, f"{permission} missing in {agent_name}"
 
 
+def test_data_profiler_bash_default_deny_precedes_explicit_allows() -> None:
+    text = read_text(AGENT_FILES["data-profiler"])
+    bash_start = text.index("  bash:")
+    bash_default_deny = text.index('"*": deny', bash_start)
+
+    for command in [
+        "python *",
+        "uv *",
+        "pytest *",
+        "duckdb *",
+        "ls *",
+        "cat *",
+        "head *",
+        "tail *",
+        "wc *",
+        "grep *",
+        "find *",
+    ]:
+        allow_rule = text.index(f'"{command}": allow')
+        assert bash_start < bash_default_deny < allow_rule
+    assert "python -m jupyter nbconvert --execute" in text
+
+
 def test_report_writer_cannot_edit_repository_wide_markdown() -> None:
     text = read_text(AGENT_FILES["report-writer"])
     assert '"**/*.md": allow' not in text

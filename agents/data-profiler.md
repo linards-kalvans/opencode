@@ -63,6 +63,7 @@ Write all artifacts under `analysis/<task-slug>/profile/` per the layout in
 `AGENTS.md`. Reference each by relative path in the `artifacts` field.
 
 ## Quality checks
+- execute notebooks using `python -m jupyter nbconvert --execute <notebook.ipynb>`
 - identify missingness, duplicates, outliers, skew, cardinality issues
 - call out potential target leakage hints — common cases include post-outcome
   columns, identifiers correlated with target, target-derived aggregations,
