@@ -106,9 +106,8 @@
       "permission": {
         "edit": "ask",
         "bash": {
-          "*": "ask",
-          "git rev-parse *": "allow",
-          "git status *": "allow"
+          "*": "allow",
+          "git *": "allow"
         },
         "task": {
           "*": "deny",

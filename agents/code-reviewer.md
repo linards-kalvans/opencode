@@ -1,7 +1,7 @@
 ---
 description: Read-only code reviewer. Invoked by PM-Architect after software-engineer completes implementation. Reviews changed files against the implementation plan. Cannot modify files.
 mode: subagent
-model: opencode-go/deepseek-v4-flash
+model: opencode-go/deepseek-v4-pro
 temperature: 1.0
 top_p: 0.95
 steps: 15

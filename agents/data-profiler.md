@@ -1,7 +1,7 @@
 ---
 description: Profiles datasets for schema, quality, distributions, anomalies, and leakage hints before downstream modeling.
 mode: subagent
-model: llamapcpp/qwen35-a3b
+model: opencode-go/deepseek-v4-pro
 temperature: 0.6
 top_p: 0.95
 top_k: 20
@@ -19,6 +19,9 @@ permission:
     "*": deny
     "python *": allow
     "uv *": allow
+    "uv run *": allow
+    "python -m jupyter *": allow
+    "python -m pytest *": allow
     "pytest *": allow
     "duckdb *": allow
     "ls *": allow

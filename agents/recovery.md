@@ -6,7 +6,7 @@ description: >
   (remote) or re-dispatches the task (local).
 mode: subagent
 hidden: true
-model: opencode-go/deepseek-v4-flash
+model: opencode-go/deepseek-v4-pro
 temperature: 1.0
 top_p: 0.95
 permission:
