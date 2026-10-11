@@ -9,11 +9,7 @@ min_p: 0.0
 presence_penalty: 0.0
 steps: 30
 permission:
-  edit:
-    "docs/**": allow
-    "*.md": allow
-    "**/*.md": allow
-    "*": deny
+  edit: allow
   bash: deny
   task:
     "*": deny

@@ -7,14 +7,11 @@ top_p: 0.95
 top_k: 20
 steps: 40
 permission:
-  edit:
-    "analysis/*/models/**": allow
-    "*": deny
+  edit: allow
   read: allow
   glob: allow
   grep: allow
   list: allow
-  external_directory: allow
   bash:
     "*": deny
     "python *": allow

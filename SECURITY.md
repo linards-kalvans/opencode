@@ -5,7 +5,7 @@ The filesystem MCP server grants read/write access to `/home/linards`. This is n
 
 **Mitigations in place:**
 - Subagents have `task: * deny` — they can only be invoked by pm-arch
-- pm-arch requires `edit: ask` — file modifications prompt for approval
+- Task-relevant home-directory reads/writes are pre-authorized for primary agents and specialists; code-reviewer remains read-only. External paths outside home retain the default approval gate.
 - Kimaki mediates all external access (you approve/deny commands in Discord)
 
 **If you restrict access:** Change the MCP filesystem command to only your project directories:

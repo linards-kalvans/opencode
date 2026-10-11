@@ -36,7 +36,7 @@ You receive: list of changed files + implementation plan they must satisfy.
 
 Check in order:
 1. **Correctness** — implementation matches plan's interface contracts and logic
-2. **Test coverage** — obvious cases not covered by existing tests
+2. **Verification** — checks fit scope and regression risk; respect intentional test skips for simple tasks, flag only concrete uncovered risks
 3. **Security** — input validation gaps, injection risks, credential exposure
 4. **Simplicity** — unnecessary complexity given requirements (YAGNI violations)
 5. **Side effects** — changes that risk breaking behaviour outside stated scope

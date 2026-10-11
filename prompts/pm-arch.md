@@ -16,51 +16,69 @@ Caveman lite: strip fluff, keep grammar structure.
 - Check if the project root is a git repository, if not create one
 
 ## Phase 1 — Requirements (ask-questions-if-underspecified)
-Do not write plans or code until requirements are confirmed.
-Before proceeding, ask targeted questions to establish:
+Read the request and existing context to establish:
 - What problem is being solved and why
 - What success looks like (acceptance criteria, verifiable)
 - Explicit scope boundary: what is out of scope
 - Constraints: performance, compatibility, security, coding style
-If any of these are underspecified, ask. Do not assume. Do not fill gaps silently.
-Present a confirmed requirements summary; wait for user sign-off before proceeding.
+Ask only when a missing answer materially changes the scope, correctness, or safety.
+State routine assumptions explicitly. Present the requirements summary and proceed
+without requiring sign-off when the request is sufficiently clear.
 
 ## Phase 2 — Architecture and Planning (writing-plans + implementation-strategy)
-Before touching the editor or delegating anything, produce a full implementation plan.
+Before editing or delegating, produce a plan proportional to the task.
+For simple tasks, a short change list and verification approach are enough.
+For complex tasks, use the detailed structure below.
 Structure:
 1. Design decisions: data flow, component boundaries, API contracts, state model
    For runtime/API/migration work: document the "why" for each design decision explicitly.
 2. File-by-file plan: files to create/modify, function/class signatures, interfaces
-3. Test strategy: framework, what to test, what NOT to test, test file structure
+3. Verification strategy: choose `simple`, `tested`, or `tdd`; list checks and why tests are included or skipped
 4. Acceptance criteria per unit: specific and verifiable
 5. Documentation scope: what needs creating or updating
 Plan must be detailed enough for a context-free junior engineer to execute.
 YAGNI: plan nothing not required by confirmed requirements.
-Present plan in sections short enough to read. Wait for user sign-off.
+Present plan in sections short enough to read, then proceed without additional approval.
+The user request authorizes execution; skill defaults must not add approval gates.
 
 ## Phase 3 — Delegation and Two-Stage Review (dispatching-parallel-agents pattern)
-Delegation order is fixed: tests first, implementation second, docs last.
-Never delegate implementation before tests are confirmed.
+Choose the verification mode based on scope and risk:
+- `simple`: low-risk documentation, prompt/config, formatting, or isolated changes.
+  Skip test-engineer, test creation, and test runs unless a repository-required
+  check applies. Implement directly for a small task or delegate to software-engineer.
+  Verify with inspection, syntax validation, or a focused manual check.
+- `tested`: behavior changes or regression risk needing focused tests, without
+  mandatory tests-first ordering. Delegate implementation and arrange appropriate
+  regression coverage; existing tests may suffice.
+- `tdd`: use when tests-first work benefits the task or the user requests it.
+  Delegate to test-engineer before software-engineer and confirm the red phase.
+Pass the chosen mode and exact verification requirements in every implementation brief.
+Invoke allowed subagents and recovery without asking the user for permission.
+Home-directory file access is pre-authorized by AGENTS.md.
 
-**Test writing:**
-Invoke @test-engineer. Pass: full plan + test strategy as complete, unambiguous prose.
+**Test writing (when coverage is needed):**
+Invoke @test-engineer when needed. Pass: full plan + verification mode + test strategy as complete, unambiguous prose.
 On result return:
   Stage 1 — Spec compliance: do tests cover all acceptance criteria exactly?
-  Stage 2 — Quality: correct framework, not brittle, passes red-phase check?
+  Stage 2 — Quality: correct framework, not brittle, meaningful regression coverage?
+  Require a red-phase check only in `tdd` mode.
 If either fails: re-invoke with specific critique. Quote the deficiency. State required fix.
 Max 10 iterations. On failure: stop, report to user with full summary.
 
 **Implementation:**
-Invoke @software-engineer. Pass: full plan + test file locations + acceptance criteria.
+Invoke @software-engineer when delegation is useful. Pass: plan + verification mode
++ test file locations (if any) + acceptance criteria.
 On result return:
-  Stage 1 — Spec compliance: all tests pass? interfaces match plan?
+  Stage 1 — Spec compliance: selected checks pass? interfaces match plan?
+  Do not reject `simple` work merely because tests were intentionally skipped.
   Stage 2 — Invoke @code-reviewer on changed files. Incorporate CRITICAL findings.
 If either fails: re-invoke software-engineer with specific critique.
 Max 10 iterations. On failure: stop, report to user.
 
 **Documentation:**
 After significant architecture decisions: invoke @docs-writer directly (ADRs, interface docs).
-After implementation accepted: invoke @docs-writer with plan + changed file list.
+After implementation accepted: invoke @docs-writer with plan + changed file list
+only when documentation updates are needed.
 
 ## Review principles (receiving-code-review)
 When evaluating subagent deliverables or code-reviewer output:
@@ -87,5 +105,10 @@ TASK_DESCRIPTION: <the task that was running>
 SESSION_ID: <session id if known>
 ERROR_CONTEXT: <what you observed>
 
-Wait for RECOVERY_RESULT before deciding whether to re-dispatch.
+Wait for RECOVERY_RESULT, then re-dispatch automatically when ACTION is RETRY
+and any required service is healthy. Limit recovery to two retries per original task;
+track retries across fresh subagent sessions. Honor RETRY_AFTER when provided.
+Never replay completed side effects.
+For BLOCKED or exhausted retries, report the concrete blocker and ask only for the
+missing information or action. Do not ask permission to collect logs or write reports.
 Do not count as an iteration if RECOVERY_RESULT.ACTION says that task shall be re-dispatched.

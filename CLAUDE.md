@@ -16,13 +16,13 @@ Default OpenCode `build` and `plan` agents are **disabled**. The primary agent i
 
 Subagents (all in `agents/`, all with `task: "*" deny` so they cannot recurse):
 
-- `test-engineer` — writes failing tests first (RED phase); `opencode-go/deepseek-v4-pro`
-- `software-engineer` — implements to make tests pass (GREEN phase); `opencode-go/minimax-m3`
+- `test-engineer` — writes focused tests when needed; RED phase only for TDD; `opencode-go/deepseek-v4-pro`
+- `software-engineer` — implements with simple, tested, or TDD verification; `opencode-go/minimax-m3`
 - `code-reviewer` — read-only review, terse `[SEVERITY] file:line — problem. fix.` format
-- `docs-writer` — markdown-only edits (`docs/**`, `*.md`)
+- `docs-writer` — scoped documentation edits; home-directory file access allowed
 - `recovery` — invoked by `pm-arch` when a subagent crashes/times out; classifies failure as LOCAL (qwen35 on the `llm` host via Tailscale) vs REMOTE and writes a debug report under `~/.local/share/opencode/log/`
 
-Fixed delegation order from `pm-arch`: **tests → implementation → docs**. Two-stage review (spec compliance, then quality) after each subagent returns. Max 10 iterations per stage before escalation.
+Delegation follows the verification mode: **simple** tasks skip tests, **tested** tasks use focused coverage, and **TDD** uses tests → implementation. Documentation runs only when needed. Plans proceed without additional sign-off; home-directory file access and routine recovery are pre-authorized in `AGENTS.md`. Two-stage review (spec compliance, then quality) after each subagent returns. Max 10 iterations per stage before escalation.
 
 When editing these prompts: the caveman-lite output style and the GPD MCP tool boundary block (see below) are intentional — don't normalize them away.
 

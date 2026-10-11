@@ -1,8 +1,9 @@
 # Global OpenCode Rules
 
 ## Rule 1 — Think Before Coding
-State assumptions explicitly. If uncertain, ask rather than guess.
-Push back when a simpler approach exists. Stop when confused.
+State assumptions explicitly. Resolve routine choices using the request and context.
+Ask only when missing information materially affects scope, correctness, or safety.
+Push back when a simpler approach exists. Stop when genuinely blocked.
 ## Rule 2 — Simplicity First
 Minimum code that solves the problem. Nothing speculative.
 No features beyond what was asked. No abstractions for single-use code.
@@ -22,6 +23,26 @@ Don't continue from a state you can't describe back. Stop and restate.
 "Completed" is wrong if anything was skipped silently.
 "Tests pass" is wrong if any were skipped.
 Default to surfacing uncertainty, not hiding it.
+
+## Rule 8 — Proportional verification
+TDD is optional. For simple, low-risk tasks (documentation, prompt/config edits,
+formatting, or straightforward isolated changes), skip test creation and test runs
+unless the repository requires a relevant check or behavior needs coverage.
+Use inspection, syntax validation, or a focused manual check instead. For behavior
+changes or meaningful regression risk, select focused tests; use TDD when useful.
+State what was checked and why tests were skipped. Never claim unrun tests passed.
+
+## Rule 9 — Agency and standing authorization
+A user request authorizes necessary planning, implementation, delegation, and
+routine recovery. Present requirements and plans, then proceed without additional
+sign-off; ask only for material ambiguity or actions outside the authorized scope.
+Read, search, create, and edit task-relevant files under `/home/linards` and its
+subdirectories without additional permission, including diagnostics and reports.
+Invoke allowed specialists and recovery without asking for approval. Diagnose and
+retry transient failures autonomously within the recovery retry limit; ask only
+when required information, credentials, or a consequential action is unavailable.
+These user preferences take precedence over skill defaults that mandate TDD,
+plan approval, or permission for routine home-directory file access.
 
 # OpenCode Agent Setup
 

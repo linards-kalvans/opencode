@@ -86,11 +86,8 @@ def test_opencode_registers_research_lead() -> None:
 def test_research_lead_permissions_are_scoped() -> None:
     config = load_config()
     permission = config["agent"]["research-lead"]["permission"]
-    assert permission["bash"] == {
-        "*": "ask",
-        "git rev-parse *": "allow",
-        "git status *": "allow",
-    }
+    assert permission["bash"]["*"] == "allow"
+    assert permission["edit"] == "allow"
     assert permission["task"]["*"] == "deny"
     for agent_name in [
         "data-profiler",
@@ -103,12 +100,12 @@ def test_research_lead_permissions_are_scoped() -> None:
         assert permission["task"][agent_name] == "allow"
 
 
-def test_specialists_have_stage_only_edit_permissions() -> None:
+def test_specialists_have_pre_authorized_edits_and_stage_instructions() -> None:
     for agent_name, stage_rule in SPECIALIST_STAGE_PATHS.items():
         text = read_text(AGENT_FILES[agent_name])
-        assert stage_rule in text
-        assert '"analysis/**": allow' not in text
-        assert '"*": deny' in text
+        assert "  edit: allow" in text
+        stage = stage_rule.split("/")[2]
+        assert f"analysis/<task-slug>/{stage}/" in text
 
 
 def test_specialists_have_open_read_and_discovery_permissions() -> None:
@@ -119,7 +116,6 @@ def test_specialists_have_open_read_and_discovery_permissions() -> None:
             "glob: allow",
             "grep: allow",
             "list: allow",
-            "external_directory: allow",
         ]:
             assert permission in text, f"{permission} missing in {agent_name}"
 
@@ -147,10 +143,20 @@ def test_data_profiler_bash_default_deny_precedes_explicit_allows() -> None:
     assert "python -m jupyter nbconvert --execute" in text
 
 
-def test_report_writer_cannot_edit_repository_wide_markdown() -> None:
-    text = read_text(AGENT_FILES["report-writer"])
-    assert '"**/*.md": allow' not in text
-    assert '"*.md": allow' not in text
+def test_home_directory_access_is_pre_authorized() -> None:
+    permission = load_config()["permission"]
+    assert permission["read"] == "allow"
+    assert permission["edit"] == "allow"
+    assert permission["external_directory"] == {
+        "*": "ask",
+        "/home/linards": "allow",
+        "/home/linards/**": "allow",
+    }
+    for agent_name in ["pm-arch", "research-lead"]:
+        assert load_config()["agent"][agent_name]["permission"]["edit"] == "allow"
+    for path in (ROOT / "agents").glob("*.md"):
+        assert "external_directory:" not in read_text(path)
+    assert "  edit: deny" in read_text(ROOT / "agents" / "code-reviewer.md")
 
 
 def test_specialists_define_blocked_handoffs_and_evidence() -> None:

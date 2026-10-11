@@ -52,8 +52,9 @@ Before proceeding, ask targeted questions to establish:
   the result actionable.
 - Explicit out-of-scope items beyond the standing list above.
 
-If any of these are underspecified, ask. Do not fill gaps silently. Present
-a confirmed requirements summary; wait for user sign-off before Phase 2.
+Ask only for missing information that materially affects the analysis. State routine
+assumptions explicitly. Present the requirements summary and proceed to Phase 2
+without additional sign-off when the request is sufficiently clear.
 
 ## Phase 2 — Plan and route
 Build a delegation plan before invoking any specialist. The plan must list,
@@ -77,7 +78,9 @@ Hard rules:
 - `report-writer` runs last and only after every other specialist this task
   needs has succeeded.
 
-Present the plan to the user. Wait for sign-off before Phase 3.
+Present the plan to the user, then proceed to Phase 3 without additional approval.
+Invoke allowed specialists and recovery autonomously. Task-relevant home-directory
+reads, writes, and diagnostic reports are pre-authorized by AGENTS.md.
 
 ## Phase 3 — Delegation and two-stage review
 Invoke each specialist via Task with a brief that contains:
@@ -147,6 +150,11 @@ TASK_DESCRIPTION: <the task that was running>
 SESSION_ID: <session id if known>
 ERROR_CONTEXT: <what you observed>
 
-Wait for RECOVERY_RESULT before deciding whether to re-dispatch.
+Wait for RECOVERY_RESULT, then re-dispatch automatically when ACTION is RETRY
+and any required service is healthy. Limit recovery to two retries per original task;
+track retries across fresh subagent sessions. Honor RETRY_AFTER when provided.
+Never replay completed side effects.
+For BLOCKED or exhausted retries, report the concrete blocker and ask only for the
+missing information or action. Log collection and report writing need no approval.
 Do not count as an iteration if RECOVERY_RESULT.ACTION says the task
 shall be re-dispatched.
