@@ -1,11 +1,11 @@
 ---
 description: Proposes reproducible features, encodings, imputations, and leakage-aware preprocessing for tabular ML workflows.
 mode: subagent
-model: opencode-go/kimi-k2.7-code
+model: opencode-go/deepseek-v4-flash
 temperature: 0.6
 top_p: 0.95
 top_k: 20
-steps: 30
+steps: 45
 permission:
   edit: allow
   read: allow

@@ -5,7 +5,7 @@ model: opencode-go/qwen3.7-plus
 temperature: 0.6
 top_p: 0.95
 top_k: 20
-steps: 30
+steps: 60
 permission:
   edit: allow
   read: allow

@@ -1,9 +1,8 @@
 ---
 description: Implements the Architect's plan with proportional verification; supports simple, tested, and TDD tasks. Full write access. Invokes docs-writer when needed.
 mode: subagent
-model: opencode-go/minimax-m3
-temperature: 0.7
-steps: 60
+model: opencode-go/qwen3.8-flash
+steps: 120
 permission:
   edit: allow
   bash:

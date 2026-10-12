@@ -7,7 +7,7 @@ top_p: 0.95
 top_k: 20
 min_p: 0.0
 presence_penalty: 0.0
-steps: 30
+steps: 180
 permission:
   edit: allow
   bash: deny

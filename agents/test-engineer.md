@@ -1,9 +1,8 @@
 ---
 description: Writes focused regression tests when needed; supports tests-first TDD or coverage after implementation. Edits test files as directed by the plan.
 mode: subagent
-model: opencode-go/deepseek-v4-pro
-temperature: 0.7
-steps: 60
+model: opencode-go/deepseek-v4-flash
+steps: 120
 permission:
   edit: allow
   bash:
