@@ -1,7 +1,7 @@
 ---
 description: Implements the Architect's plan with proportional verification; supports simple, tested, and TDD tasks. Full write access. Invokes docs-writer when needed.
 mode: subagent
-model: opencode-go/qwen3.8-flash
+model: opencode-go/deepseek-v4.1-flash
 steps: 120
 permission:
   edit: allow

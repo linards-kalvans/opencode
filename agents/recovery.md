@@ -6,7 +6,7 @@ description: >
   retries for transient failures or reports a concrete blocker.
 mode: subagent
 hidden: true
-model: opencode-go/qwen3.8-flash
+model: opencode-go/deepseek-v4.1-flash
 steps: 80
 permission:
   read: allow

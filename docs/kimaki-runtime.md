@@ -54,8 +54,8 @@ OpenCode Go pricing checked October 12, 2026; USD per million tokens:
 | MiMo V2.6 Flash | 0.14 | 0.28 | 0.0028 |
 | GLM-5.3-Flash | 0.15 | 0.50 | 0.03 |
 
-DeepSeek V4.1 Flash is the first suggested trial for software implementation and
-recovery: existing DeepSeek V4 Flash tasks have completed successfully in this
+The software-engineer and recovery agents use `opencode-go/deepseek-v4.1-flash`
+as the agreed replacement for Qwen3.8 Flash. This is an initial trial: existing DeepSeek V4 Flash tasks have completed successfully in this
 setup, and V4.1 Flash has cheap cached input for long sessions. That is evidence
 for trying the family, not a measured quality or reliability guarantee for V4.1.
 MiMo V2.6 Flash is the cheaper alternative. Compare on the same bounded task
