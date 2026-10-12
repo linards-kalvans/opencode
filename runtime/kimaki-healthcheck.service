@@ -1,0 +1,7 @@
+[Unit]
+Description=Check Kimaki-managed OpenCode health
+After=kimaki.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /home/linards/.config/opencode/runtime/kimaki-healthcheck.py

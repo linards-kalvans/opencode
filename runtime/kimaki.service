@@ -1,0 +1,16 @@
+[Unit]
+Description=Kimaki Discord bot and managed OpenCode server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+Environment="PATH=/home/linards/.opencode/bin:/home/linards/.local/bin:/home/linards/.bun/bin:/usr/local/bin:/usr/bin:/bin"
+ExecStart=/usr/bin/node /home/linards/.local/share/kimaki-runtime/0.31.0/node_modules/kimaki/bin.js --opencode-port 34973 --no-auto-upgrade --restrict-directories
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

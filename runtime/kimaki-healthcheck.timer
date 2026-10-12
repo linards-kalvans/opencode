@@ -1,0 +1,10 @@
+[Unit]
+Description=Check Kimaki-managed OpenCode every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Unit=kimaki-healthcheck.service
+
+[Install]
+WantedBy=timers.target
