@@ -1,0 +1,140 @@
+--- a/src/commands/permissions.ts
++++ b/src/commands/permissions.ts
+@@ -345,6 +345,12 @@
+ /**
+  * Handle button click for permission.
+  */
++export function hasLocalPendingPermission(interaction: ButtonInteraction): boolean {
++    const [action, hash] = interaction.customId.split(':');
++    return ['permission_once', 'permission_always', 'permission_reject'].includes(action)
++        && pendingPermissionContexts.get(hash)?.thread.id === interaction.channelId;
++}
++
+ export async function handlePermissionButton(
+   interaction: ButtonInteraction,
+ ): Promise<void> {
+@@ -361,18 +367,21 @@
+     return
+   }
+ 
++  // A failed Discord acknowledgement must leave the permission pending.
++  if (!interaction.deferred && !interaction.replied) {
++    await interaction.deferUpdate()
++  }
++
+   // Atomic take: if TTL already expired and auto-rejected, context is gone.
+   const context = takePendingPermissionContext(contextHash)
+ 
+   if (!context) {
+-    await interaction.update({
++    await interaction.editReply({
+       content: '_Permission expired and was already rejected. Send a new message to continue._',
+       components: [],
+     })
+     return
+   }
+-
+-  await interaction.deferUpdate()
+ 
+   try {
+     const permClient = getOpencodeClient(context.directory)
+--- a/src/interaction-handler.ts
++++ b/src/interaction-handler.ts
+@@ -37,7 +37,7 @@
+   handleRemoveProjectAutocomplete,
+ } from './commands/remove-project.js'
+ import { handleCreateNewProjectCommand } from './commands/create-new-project.js'
+-import { handlePermissionButton } from './commands/permissions.js'
++import { handlePermissionButton, hasLocalPendingPermission } from './commands/permissions.js'
+ import { handleAbortCommand } from './commands/abort.js'
+ import { handleCompactCommand } from './commands/compact.js'
+ import { handleShareCommand } from './commands/share.js'
+@@ -192,6 +192,19 @@
+   discordClient.on(
+     Events.InteractionCreate,
+     async (interaction: Interaction) => {
++      // Locally pending permissions prove ownership without slow database/network lookups.
++      if (interaction.isButton() && hasLocalPendingPermission(interaction)) {
++        try {
++          if (!hasKimakiBotPermission(interaction.member, interaction.guild)) {
++            await interaction.reply({ content: "You don't have permission to use this.", flags: MessageFlags.Ephemeral });
++            return;
++          }
++          await handlePermissionButton(interaction);
++        } catch (error) {
++          interactionLogger.error('Error handling local permission interaction:', error);
++        }
++        return;
++      }
+       const ingressChannelId = serialIngressChannelId(interaction)
+       const ingressSlot = ingressChannelId
+         ? reserveThreadIngress(ingressChannelId)
+--- a/dist/commands/permissions.js
++++ b/dist/commands/permissions.js
+@@ -238,6 +238,12 @@
+ /**
+  * Handle button click for permission.
+  */
++export function hasLocalPendingPermission(interaction) {
++    const [action, hash] = interaction.customId.split(':');
++    return ['permission_once', 'permission_always', 'permission_reject'].includes(action)
++        && pendingPermissionContexts.get(hash)?.thread.id === interaction.channelId;
++}
++
+ export async function handlePermissionButton(interaction) {
+     const customId = interaction.customId;
+     // Extract action and hash from customId (e.g., "permission_once:abc123")
+@@ -249,16 +255,20 @@
+     if (response !== 'once' && response !== 'always' && response !== 'reject') {
+         return;
+     }
++    // A failed Discord acknowledgement must leave the permission pending.
++    if (!interaction.deferred && !interaction.replied) {
++      await interaction.deferUpdate();
++    }
++
+     // Atomic take: if TTL already expired and auto-rejected, context is gone.
+     const context = takePendingPermissionContext(contextHash);
+     if (!context) {
+-        await interaction.update({
++        await interaction.editReply({
+             content: '_Permission expired and was already rejected. Send a new message to continue._',
+             components: [],
+         });
+         return;
+     }
+-    await interaction.deferUpdate();
+     try {
+         const permClient = getOpencodeClient(context.directory);
+         if (!permClient) {
+--- a/dist/interaction-handler.js
++++ b/dist/interaction-handler.js
+@@ -12,7 +12,7 @@
+ import { handleAddProjectCommand, handleAddProjectAutocomplete, } from './commands/add-project.js';
+ import { handleRemoveProjectCommand, handleRemoveProjectAutocomplete, } from './commands/remove-project.js';
+ import { handleCreateNewProjectCommand } from './commands/create-new-project.js';
+-import { handlePermissionButton } from './commands/permissions.js';
++import { handlePermissionButton, hasLocalPendingPermission } from './commands/permissions.js';
+ import { handleAbortCommand } from './commands/abort.js';
+ import { handleCompactCommand } from './commands/compact.js';
+ import { handleShareCommand } from './commands/share.js';
+@@ -102,6 +102,19 @@
+ export function registerInteractionHandler({ discordClient, appId, }) {
+     interactionLogger.log('[REGISTER] Interaction handler registered');
+     discordClient.on(Events.InteractionCreate, async (interaction) => {
++        // Locally pending permissions prove ownership without slow database/network lookups.
++        if (interaction.isButton() && hasLocalPendingPermission(interaction)) {
++          try {
++            if (!hasKimakiBotPermission(interaction.member, interaction.guild)) {
++              await interaction.reply({ content: "You don't have permission to use this.", flags: MessageFlags.Ephemeral });
++              return;
++            }
++            await handlePermissionButton(interaction);
++          } catch (error) {
++            interactionLogger.error('Error handling local permission interaction:', error);
++          }
++          return;
++        }
+         const ingressChannelId = serialIngressChannelId(interaction);
+         const ingressSlot = ingressChannelId
+             ? reserveThreadIngress(ingressChannelId)

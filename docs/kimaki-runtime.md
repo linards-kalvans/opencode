@@ -66,3 +66,24 @@ also charges $0.20 per million cache-write tokens. Go subscription allowances
 differ by model, so token prices alone do not determine subscription value.
 
 Source: <https://opencode.ai/docs/go/>.
+
+## Permission acknowledgement hotfix
+
+The pinned Kimaki 0.31.0 runtime has an explicit, reproducible patch in
+`runtime/kimaki-permission-ack.patch`. It bypasses slow ownership lookups only
+when an in-memory pending request matches the clicked thread, retains the user
+authorization check, and consumes the request only after Discord acknowledges
+the click. Failed acknowledgements leave the request available for another try.
+
+`runtime/apply-kimaki-permission-patch.py` checks package version and exact file
+hashes before applying; it refuses unexpected or partially modified files.
+Source and compiled files are patched together. Run without `--apply` to dry-run.
+The regression harness executes the actual patched compiled handlers with mocked
+Discord/OpenCode calls.
+
+The one-time `kimaki-permission-activation.timer` waits for all known projects
+to have no busy sessions, pending permissions, or questions before restarting
+Kimaki. It stops itself after successful activation. Inspect its journal with
+`journalctl --user -u kimaki-permission-activation.service`. Directory-scoped
+OpenCode API checks must use `?directory=...`; the old directory header does
+not reliably scope status in OpenCode 1.19.0.

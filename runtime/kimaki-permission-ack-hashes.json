@@ -1,0 +1,22 @@
+[
+  {
+    "path": "src/commands/permissions.ts",
+    "before": "5dad6bfd9bf4468d66e89d5ead1f5e4ba3f8a145de053344e50915c12099e27e",
+    "after": "59259a4ea5582bb737ff3c9c6eb30ee9c59df49b69d1b0d68be627dbe5400a83"
+  },
+  {
+    "path": "src/interaction-handler.ts",
+    "before": "7eb15d995a4d63f8e89b845df5901b4ffb827bfeed6f1f05c5bc74c5b6a55c54",
+    "after": "7e28cdec1d3a6b4b7dfd57323770d99b929043a68875c7d1fb035d878fdd2785"
+  },
+  {
+    "path": "dist/commands/permissions.js",
+    "before": "305100148b3039bb1ffb841eb4124e27c272e1f0cac20db10e230c21bf403fa7",
+    "after": "ef930cc6183ffb45ddadeaa30ea4de835a53da3fc35f056e1f7de3925e4ca314"
+  },
+  {
+    "path": "dist/interaction-handler.js",
+    "before": "7ff4f40a632bc7b073f05f379820035ecfc24529c582d94b6d7f2467f0b83131",
+    "after": "eccca45c13517bbf28bc89a1eaeb5df1bd710b7cd22304b9f9377eacaeb04e0c"
+  }
+]
