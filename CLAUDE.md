@@ -12,7 +12,7 @@ This directory (`/home/linards/.config/opencode/`) is the user's **OpenCode runt
 
 ### Multi-agent workflow (`opencode.json` + `agents/*.md`)
 
-Default OpenCode `build` and `plan` agents are **disabled**. The primary agent is **`pm-arch`** (PM + Architect, prompt at `prompts/pm-arch.md`). It is the only agent the user talks to directly and the only one allowed to spawn subagents.
+Default OpenCode `build` and `plan` agents are **disabled**. The primary agent is **`pm-arch`** (PM + Architect, prompt at `prompts/pm-arch.md`). Research has two selectable primary agents: `research-quick` performs focused analysis directly using `openai/gpt-6.1-sol` without delegation; `research-lead` uses the same lead model to supervise deeper work across configured lower-tier specialists. Both `pm-arch` and `research-lead` can delegate to their allowed agents.
 
 Subagents (all in `agents/`, all with `task: "*" deny` so they cannot recurse):
 

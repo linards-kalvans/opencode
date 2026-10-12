@@ -51,13 +51,22 @@ This repository stores a personal OpenCode configuration with specialized agents
 
 ## Agent inventory
 - `pm-arch` — software planning and architecture
-- `research-lead` — data-analysis orchestration and synthesis
+- `research-quick` — focused dataset research by one `openai/gpt-6.1-sol` agent
+- `research-lead` — deep research supervised by `openai/gpt-6.1-sol`, with lower-tier specialists
 - `data-profiler` — EDA and data quality
 - `stats-researcher` — hypotheses, experiment design, and test selection
 - `feature-engineer` — feature design and preprocessing guidance
 - `model-trainer` — classical ML training and evaluation
 - `report-writer` — final report and executive summary packaging
 - existing software subagents: `test-engineer`, `software-engineer`, `docs-writer`, `code-reviewer`
+
+## Research modes
+Select `research-quick` for a focused investigation. It performs analysis and
+reporting itself on `openai/gpt-6.1-sol`; no subagents or recovery delegation.
+Select `research-lead` for deeper work. It uses `openai/gpt-6.1-sol` to plan,
+assign bounded milestones to the existing lower-tier specialist models, inspect
+progress and executed evidence, and keep the user aligned at checkpoints.
+Both modes retain the data-analysis boundaries below and need no plan approval.
 
 ## Data-analysis boundaries
 In scope:
@@ -84,7 +93,7 @@ Out of scope:
 ## Artifact layout
 All research artifacts live under `analysis/<task-slug>/` with one
 subdirectory per stage. `<task-slug>` is a short kebab-case identifier
-agreed with the user during research-lead Phase 0 (e.g. `churn-2026q2`).
+selected and stated during research setup (e.g. `churn-2026q2`).
 
 ```
 analysis/<task-slug>/
@@ -95,8 +104,10 @@ analysis/<task-slug>/
   reports/   # report-writer:   EDA, modeling, exec-summary markdown
 ```
 
-Each specialist writes only into its own stage directory. Cross-stage
-references use relative paths. The `artifacts` field of every handoff YAML
+Each specialist writes only into its own stage directory. `research-quick`,
+as the sole researcher, may write into all stages it uses. `research-lead` owns
+`analysis/<task-slug>/progress.md`; specialists own stage-local checkpoints.
+Cross-stage references use relative paths. The `artifacts` field of every handoff YAML
 lists the files produced this run.
 
 ## Validation

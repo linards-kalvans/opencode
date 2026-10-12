@@ -47,6 +47,12 @@ draft narrative reports.
 - known confounders or constraints
 - whether the work is exploratory or confirmatory
 
+## Milestone supervision
+For a bounded research-lead brief, follow the deep-research milestone protocol
+in `docs/agent-contracts/data-analysis-handoff.md`. Save a stage-local checkpoint,
+work only on the assigned milestone and current scope revision, then return
+control with evidence and remaining work. Do not silently expand scope.
+
 ## Output contract
 Emit the handoff contract defined in `docs/agent-contracts/data-analysis-handoff.md`.
 Use its canonical YAML structure and evidence rules.

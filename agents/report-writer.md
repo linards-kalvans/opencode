@@ -39,6 +39,12 @@ you assemble and narrate what others have shown.
 - report template to follow (`docs/agent-contracts/report-templates.md`)
 - target audience: technical, executive, or mixed
 
+## Milestone supervision
+For a bounded research-lead brief, follow the deep-research milestone protocol
+in `docs/agent-contracts/data-analysis-handoff.md`. Save a stage-local checkpoint,
+work only on the assigned milestone and current scope revision, then return
+control with evidence and remaining work. Do not silently expand scope.
+
 ## Output contract
 Emit the handoff contract defined in `docs/agent-contracts/data-analysis-handoff.md`.
 Use its canonical YAML structure and evidence rules.

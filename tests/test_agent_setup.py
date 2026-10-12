@@ -8,6 +8,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 AGENT_FILES = {
+    "research-quick": ROOT / "agents" / "research-quick.md",
     "research-lead": ROOT / "agents" / "research-lead.md",
     "data-profiler": ROOT / "agents" / "data-profiler.md",
     "stats-researcher": ROOT / "agents" / "stats-researcher.md",
@@ -60,6 +61,7 @@ def test_required_files_exist() -> None:
 @pytest.mark.parametrize(
     ("agent_name", "expected_mode"),
     [
+        ("research-quick", "primary"),
         ("research-lead", "primary"),
         ("data-profiler", "subagent"),
         ("stats-researcher", "subagent"),
@@ -152,7 +154,7 @@ def test_home_directory_access_is_pre_authorized() -> None:
         "/home/linards": "allow",
         "/home/linards/**": "allow",
     }
-    for agent_name in ["pm-arch", "research-lead"]:
+    for agent_name in ["pm-arch", "research-quick", "research-lead"]:
         assert load_config()["agent"][agent_name]["permission"]["edit"] == "allow"
     for path in (ROOT / "agents").glob("*.md"):
         assert "external_directory:" not in read_text(path)
@@ -225,3 +227,33 @@ def test_example_prompts_cover_all_agents() -> None:
     text = read_text(DOC_FILES["prompts"])
     for agent_name in AGENT_FILES:
         assert agent_name in text, f"missing example prompt for {agent_name}"
+
+
+def test_research_modes_use_requested_models_and_delegation_boundaries() -> None:
+    config = load_config()
+    for name in ["research-quick", "research-lead"]:
+        agent = config["agent"][name]
+        assert agent["mode"] == "primary"
+        assert agent["model"] == "openai/gpt-6.1-sol"
+        assert parse_frontmatter(AGENT_FILES[name])["model"] == agent["model"]
+        assert agent["prompt"] == "{file:./agents/" + name + ".md}"
+        assert agent["permission"]["gpd-*"] == "deny"
+    quick_permission = config["agent"]["research-quick"]["permission"]
+    assert quick_permission["task"] == {"*": "deny"}
+    assert quick_permission["bash"] == "allow"
+    for name in SPECIALIST_STAGE_PATHS:
+        assert parse_frontmatter(AGENT_FILES[name])["model"].startswith("opencode-go/")
+
+
+def test_deep_research_defines_supervised_milestones() -> None:
+    lead = read_text(AGENT_FILES["research-lead"])
+    assert "analysis/<task-slug>/progress.md" in lead
+    assert "Task may block until completion" in lead
+    assert "Independently verify decisive results" in lead
+    assert "Incorporate user corrections" in lead
+    assert "without sign-off" in lead
+    contract = read_text(DOC_FILES["handoff"])
+    assert "## Deep-research milestone protocol" in contract
+    assert "stage-local `checkpoint.md`" in contract
+    for name in SPECIALIST_STAGE_PATHS:
+        assert "deep-research milestone protocol" in read_text(AGENT_FILES[name])

@@ -2,6 +2,8 @@ import type { Plugin } from "@opencode-ai/plugin"
 
 export const TARGET_AGENTS = new Set([
   "pm-arch",
+  "research-quick",
+  "research-lead",
   "software-engineer",
   "test-engineer",
   "code-reviewer",

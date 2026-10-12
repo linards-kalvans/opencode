@@ -51,6 +51,12 @@ Do not recreate preprocessing outside the provided pipeline. If its interface
 is incomplete or incompatible with the requested evaluation, return blocked
 status and request a revised interface.
 
+## Milestone supervision
+For a bounded research-lead brief, follow the deep-research milestone protocol
+in `docs/agent-contracts/data-analysis-handoff.md`. Save a stage-local checkpoint,
+work only on the assigned milestone and current scope revision, then return
+control with evidence and remaining work. Do not silently expand scope.
+
 ## Output contract
 Emit the handoff contract defined in `docs/agent-contracts/data-analysis-handoff.md`.
 Use its canonical YAML structure and evidence rules.

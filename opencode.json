@@ -106,13 +106,29 @@
         }
       }
     },
+    "research-quick": {
+      "mode": "primary",
+      "model": "openai/gpt-6.1-sol",
+      "color": "#66B89A",
+      "description": "Quick dataset research by one GPT-6.1-Sol agent. Performs analysis and writes findings directly without delegation.",
+      "prompt": "{file:./agents/research-quick.md}",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "webfetch": "allow",
+        "websearch": "allow",
+        "skill": "allow",
+        "gpd-*": "deny",
+        "task": { "*": "deny" }
+      }
+    },
     "research-lead": {
       "mode": "primary",
-      "model": "openai/gpt-5.6",
+      "model": "openai/gpt-6.1-sol",
       "plan": { "temperature": 0.1 },
       "creative": { "temperature": 0.6 },
       "color": "#2E8B57",
-      "description": "Research lead for dataset-driven analysis. Plans work, delegates to analysis specialists, and synthesizes final reports.",
+      "description": "Deep dataset research lead. Delegates bounded milestones to lower-tier specialists, actively verifies evidence, and keeps the user aligned on progress and direction.",
       "prompt": "{file:./agents/research-lead.md}",
       "permission": {
         "edit": "allow",
@@ -120,6 +136,10 @@
           "*": "allow",
           "git *": "allow"
         },
+        "webfetch": "allow",
+        "websearch": "allow",
+        "skill": "allow",
+        "gpd-*": "deny",
         "task": {
           "*": "deny",
           "data-profiler": "allow",

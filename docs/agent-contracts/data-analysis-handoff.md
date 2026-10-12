@@ -77,6 +77,23 @@ missing requirement and an actionable unblock step.
 - Claims without executed evidence are labeled `proposed`, `expected`, or
   `hypothesis, not measured`.
 
+## Deep-research milestone protocol
+
+When research-lead requests a bounded milestone, complete only that milestone
+and return control; do not continue into the next one automatically. Read the
+current scope revision and prior accepted artifacts in the brief. Write a
+stage-local `checkpoint.md` before substantive work and update it at the
+milestone stopping point or blocker. Include the scope revision, assigned
+milestone, completed work, executed evidence paths, remaining work, risks, and
+recommended next action. Never overwrite prior executed evidence to hide an error.
+
+Return the canonical completed or blocked handoff for the requested milestone.
+`status: completed` means that requested slice is complete, not that the entire
+stage is finished. Include checkpoint and evidence files in `artifacts`.
+When asked for the final stage handoff, consolidate all accepted milestones
+for the current scope revision; exclude superseded findings. The lead must
+verify it before downstream work consumes the stage.
+
 ## Artifact rules
 
 - Artifacts use paths relative to the repository root.

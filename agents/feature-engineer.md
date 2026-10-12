@@ -44,6 +44,12 @@ only. Do not run hypothesis tests, train models, or write reports.
 - data-profiler findings (especially missingness, cardinality, leakage hints)
 - known data-generating constraints (time order, group structure, sampling)
 
+## Milestone supervision
+For a bounded research-lead brief, follow the deep-research milestone protocol
+in `docs/agent-contracts/data-analysis-handoff.md`. Save a stage-local checkpoint,
+work only on the assigned milestone and current scope revision, then return
+control with evidence and remaining work. Do not silently expand scope.
+
 ## Output contract
 Emit the handoff contract defined in `docs/agent-contracts/data-analysis-handoff.md`.
 Use its canonical YAML structure and evidence rules.

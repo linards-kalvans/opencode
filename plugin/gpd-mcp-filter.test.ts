@@ -14,6 +14,8 @@ describe("gpd mcp filter helpers", () => {
     expect(TARGET_AGENTS).toEqual(
       new Set([
         "pm-arch",
+        "research-quick",
+        "research-lead",
         "software-engineer",
         "test-engineer",
         "code-reviewer",
@@ -26,6 +28,8 @@ describe("gpd mcp filter helpers", () => {
   test("isTargetAgent accepts only targeted agents", () => {
     expect(isTargetAgent("pm-arch")).toBe(true)
     expect(isTargetAgent("docs-writer")).toBe(true)
+    expect(isTargetAgent("research-quick")).toBe(true)
+    expect(isTargetAgent("research-lead")).toBe(true)
     expect(isTargetAgent("general")).toBe(false)
     expect(isTargetAgent(undefined)).toBe(false)
   })
@@ -80,6 +84,15 @@ describe("gpd mcp filter helpers", () => {
     await expect(
       shouldBlockToolExecution({ agentName: "pm-arch", toolName: "context7_query-docs" })
     ).resolves.toBe(false)
+
+    for (const agentName of ["research-quick", "research-lead"]) {
+      await expect(
+        shouldBlockToolExecution({ agentName, toolName: "gpd-conventions" })
+      ).resolves.toBe(true)
+      await expect(
+        shouldBlockToolExecution({ agentName, toolName: "filesystem_read_text_file" })
+      ).resolves.toBe(false)
+    }
 
     await expect(
       shouldBlockToolExecution({ agentName: "general", toolName: "gpd-conventions" })
