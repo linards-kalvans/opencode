@@ -80,6 +80,22 @@
   "agent": {
     "build": { "disable": true },
     "plan": { "disable": true },
+    "dev-quick": {
+      "mode": "primary",
+      "model": "openai/gpt-6.1-sol",
+      "color": "#E6A23C",
+      "description": "Small development tasks and project questions. Reads, implements, and verifies directly without SDLC phases or subagents.",
+      "prompt": "{file:./prompts/dev-quick.md}",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "webfetch": "allow",
+        "websearch": "allow",
+        "skill": "allow",
+        "gpd-*": "deny",
+        "task": { "*": "deny" }
+      }
+    },
     "pm-arch": {
       "mode": "primary",
       "model": "openai/gpt-6.1-sol",
