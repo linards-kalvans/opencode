@@ -1,7 +1,7 @@
 ---
 description: Profiles datasets for schema, quality, distributions, anomalies, and leakage hints before downstream modeling.
 mode: subagent
-model: opencode-go/deepseek-v4-flash
+model: opencode-go/deepseek-v4.1-flash
 temperature: 0.6
 top_p: 0.95
 top_k: 20
