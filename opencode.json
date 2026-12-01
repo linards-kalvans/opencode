@@ -80,8 +80,8 @@
       "*": "ask",
       "/home/linards": "allow",
       "/home/linards/**": "allow",
-      "/data/applications": "allow",
-      "/data/applications/**": "allow"
+      "/data/applications/home/linards": "allow",
+      "/data/applications/home/linards/**": "allow"
     },
     "trello_*": "deny"
   },

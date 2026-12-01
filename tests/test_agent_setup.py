@@ -153,6 +153,8 @@ def test_home_directory_access_is_pre_authorized() -> None:
         "*": "ask",
         "/home/linards": "allow",
         "/home/linards/**": "allow",
+        "/data/applications/home/linards": "allow",
+        "/data/applications/home/linards/**": "allow",
     }
     for agent_name in ["pm-arch", "research-quick", "research-lead"]:
         assert load_config()["agent"][agent_name]["permission"]["edit"] == "allow"
