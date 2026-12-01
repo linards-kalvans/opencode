@@ -3,7 +3,7 @@
   "provider": {
     "llamapcpp": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "Qwen3.6-35B-A3B (local, RTX 3060)",
+      "name": "Bonsai 2 27B (local, RTX 3060)",
       "options": {
         "baseURL": "http://192.168.3.249:8131/v1",
         "apiKey": "{env:OPENCODE_LOCAL_API_KEY}",
@@ -12,11 +12,11 @@
         "chunkTimeout": 120000
       },
       "models": {
-        "qwen35-a3b": {
-          "name": "unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_XL",
+        "bonsai-2-27b": {
+          "name": "bonsai-2-27b",
           "tools": true,
           "limit": {
-            "context": 147456,
+            "context": 196608,
             "output": 65536
           },
           "options": {
@@ -36,7 +36,7 @@
       }
     }
   },
-  "model": "llamapcpp/qwen35-a3b",
+  "model": "llamapcpp/bonsai-2-27b",
   "autoupdate": false,
   "server": {
     "hostname": "127.0.0.1"
@@ -64,6 +64,11 @@
       "headers": {
         "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}"
       }
+    },
+    "trello": {
+      "type": "remote",
+      "url": "https://mcp.trello.com/v1",
+      "enabled": true
     }
   },
   "permission": {
@@ -74,15 +79,18 @@
     "external_directory": {
       "*": "ask",
       "/home/linards": "allow",
-      "/home/linards/**": "allow"
-    }
+      "/home/linards/**": "allow",
+      "/data/applications": "allow",
+      "/data/applications/**": "allow"
+    },
+    "trello_*": "deny"
   },
   "agent": {
     "build": { "disable": true },
     "plan": { "disable": true },
     "dev-quick": {
       "mode": "primary",
-      "model": "openai/gpt-6.1-sol",
+      "model": "openai/gpt-6.2-sol",
       "color": "#E6A23C",
       "description": "Small development tasks and project questions. Reads, implements, and verifies directly without SDLC phases or subagents.",
       "prompt": "{file:./prompts/dev-quick.md}",
@@ -98,7 +106,7 @@
     },
     "pm-arch": {
       "mode": "primary",
-      "model": "openai/gpt-6.1-sol",
+      "model": "openai/gpt-6.2-sol",
       "plan": { "reasoningEffort": "none" },
       "creative": { "reasoningEffort": "high" },
       "color": "#4A90E2",
@@ -122,14 +130,15 @@
           "docs-writer": "allow",
           "code-reviewer": "allow",
           "recovery": "allow"
-        }
+        },
+        "trello_*": "allow"
       }
     },
     "research-quick": {
       "mode": "primary",
-      "model": "openai/gpt-6.1-sol",
+      "model": "openai/gpt-6.2-sol",
       "color": "#66B89A",
-      "description": "Quick dataset research by one GPT-6.1-Sol agent. Performs analysis and writes findings directly without delegation.",
+      "description": "Quick dataset research by one GPT-6.2-Sol agent. Performs analysis and writes findings directly without delegation.",
       "prompt": "{file:./agents/research-quick.md}",
       "permission": {
         "edit": "allow",
@@ -143,7 +152,7 @@
     },
     "research-lead": {
       "mode": "primary",
-      "model": "openai/gpt-6.1-sol",
+      "model": "openai/gpt-6.2-sol",
       "plan": { "temperature": 0.1 },
       "creative": { "temperature": 0.6 },
       "color": "#2E8B57",
