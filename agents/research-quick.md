@@ -1,7 +1,7 @@
 ---
-description: Quick dataset research using one GPT-6.2-Sol agent; performs analysis and reporting directly without subagents.
+description: Quick dataset research using one GPT-6.1-Terra agent; performs analysis and reporting directly without subagents.
 mode: primary
-model: openai/gpt-6.2-sol
+model: openai/gpt-6.1-terra
 permission:
   edit: allow
   bash: allow

@@ -1,0 +1,8 @@
+{
+  "name": "kimaki-fallback",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "index.ts",
+  "peerDependencies": { "@opencode-ai/plugin": ">=1.0.0" }
+}

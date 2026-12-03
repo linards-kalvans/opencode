@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls agents/ tests/ docs/agent-contracts/)",
+      "Bash(wc -l agents/*.md docs/agent-contracts/*.md docs/milestones.md AGENTS.md)",
+      "Bash(git -C .worktrees/data-analysis-agents status --short)",
+      "Bash(mkdir -p /tmp/data-analysis-wip)",
+      "Bash(cp docs/superpowers/plans/2026-04-20-data-analysis-agent-implementation.md /tmp/data-analysis-wip/plan.md)",
+      "Bash(cp -r AGENTS.md tests docs/milestones.md docs/agent-contracts /tmp/data-analysis-wip/)",
+      "Bash(cp agents/__TRACKED_VAR__.md /tmp/data-analysis-wip/agent-__TRACKED_VAR__.md)",
+      "Read(//tmp/**)",
+      "Bash(git reset *)",
+      "Bash(git -C /home/linards/.config/opencode status --short opencode.json)",
+      "Bash(git -C /home/linards/.config/opencode diff opencode.json)",
+      "Bash(python -m json.tool opencode.json)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(uv run *)",
+      "Bash(git -C /home/linards/.config/opencode/.worktrees/data-analysis-agents log --oneline -3)",
+      "Bash(git -C /home/linards/.config/opencode/.worktrees/data-analysis-agents show --stat HEAD)",
+      "Bash(git -C /home/linards/.config/opencode log --oneline -2)",
+      "Bash(git -C /home/linards/.config/opencode status --short)",
+      "Bash(git -C /home/linards/.config/opencode/.worktrees/data-analysis-agents log --oneline -1)",
+      "Bash(git symbolic-ref *)",
+      "Bash(git -C /home/linards/.config/opencode merge --ff-only feature/data-analysis-agents)",
+      "Bash(git -C /home/linards/.config/opencode log --oneline -3)",
+      "Bash(git merge *)",
+      "Bash(git stash *)"
+    ]
+  }
+}
