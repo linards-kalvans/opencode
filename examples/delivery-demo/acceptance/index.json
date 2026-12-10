@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "deliverable_id": "delivery-demo",
+  "contract_revision": 1,
+  "approval_policy": "material",
+  "approval_status": "authorized",
+  "material_ambiguity": false,
+  "criteria": [
+    {
+      "id": "AC-01",
+      "description": "create and list",
+      "expected": "Scenario passes against the public interface",
+      "interface": "browser",
+      "required": true,
+      "checks": [
+        {
+          "suite": "browser",
+          "test_id": "test_create_and_list"
+        }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "description": "date calendar boundary",
+      "expected": "Scenario passes against the public interface",
+      "interface": "browser",
+      "required": true,
+      "checks": [
+        {
+          "suite": "browser",
+          "test_id": "test_date_calendar_boundary"
+        }
+      ]
+    },
+    {
+      "id": "AC-03",
+      "description": "reject empty",
+      "expected": "Scenario passes against the public interface",
+      "interface": "browser",
+      "required": true,
+      "checks": [
+        {
+          "suite": "browser",
+          "test_id": "test_reject_empty"
+        }
+      ]
+    },
+    {
+      "id": "AC-04",
+      "description": "reject duplicate",
+      "expected": "Scenario passes against the public interface",
+      "interface": "browser",
+      "required": true,
+      "checks": [
+        {
+          "suite": "browser",
+          "test_id": "test_reject_duplicate"
+        }
+      ]
+    },
+    {
+      "id": "AC-05",
+      "description": "api create list",
+      "expected": "Scenario passes against the public interface",
+      "interface": "api",
+      "required": true,
+      "checks": [
+        {
+          "suite": "api",
+          "test_id": "test_api_create_list"
+        }
+      ]
+    },
+    {
+      "id": "AC-06",
+      "description": "api reject invalid",
+      "expected": "Scenario passes against the public interface",
+      "interface": "api",
+      "required": true,
+      "checks": [
+        {
+          "suite": "api",
+          "test_id": "test_api_reject_invalid"
+        }
+      ]
+    },
+    {
+      "id": "AC-07",
+      "description": "api reject duplicate",
+      "expected": "Scenario passes against the public interface",
+      "interface": "api",
+      "required": true,
+      "checks": [
+        {
+          "suite": "api",
+          "test_id": "test_api_reject_duplicate"
+        }
+      ]
+    }
+  ]
+}
