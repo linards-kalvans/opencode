@@ -12,3 +12,10 @@ __pycache__/
 .pytest_cache/
 # Node dependencies (plugin + @opencode-ai/plugin types)
 node_modules/
+
+# Server auth credentials (rotating password)
+service.json
+
+# Stale backup copies
+*.bak
+*.bak-*

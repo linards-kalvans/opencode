@@ -37,6 +37,10 @@
     }
   },
   "model": "llamapcpp/bonsai-2-27b",
+  "default_agent": "pm-arch",
+  "websearch": {
+    "provider": "tavily"
+  },
   "autoupdate": false,
   "server": {
     "hostname": "127.0.0.1"
@@ -46,16 +50,7 @@
   },
   "plugin": [
     "superpowers@git+https://github.com/obra/superpowers.git",
-    "./plugin/gpd-mcp-filter.ts",
-    ["./plugin/kimaki-fallback", {
-      "mappings": {
-        "openai/gpt-6.2-sol": "opencode-go/deepseek-v4.1-flash",
-        "openai/gpt-6.1-terra": "opencode-go/deepseek-v4.1-flash",
-        "openai/gpt-6.1-sol": "opencode-go/deepseek-v4.1-flash"
-      },
-      "log": "/home/linards/.local/share/opencode/log/opencode.log",
-      "cooldown_seconds": 3600
-    }]
+    "./plugin/gpd-mcp-filter"
   ],
   "mcp": {
     "filesystem": {
@@ -90,13 +85,22 @@
       "/home/linards": "allow",
       "/home/linards/**": "allow",
       "/data/applications/home/linards": "allow",
-      "/data/applications/home/linards/**": "allow"
+      "/data/applications/home/linards/**": "allow",
+      "/tmp": "allow",
+      "/tmp/*": "allow",
+      "/tmp/**": "allow"
     },
+    "webfetch": "allow",
+    "websearch": "allow",
     "trello_*": "deny"
   },
   "agent": {
-    "build": { "disable": true },
-    "plan": { "disable": true },
+    "build": {
+      "disable": true
+    },
+    "plan": {
+      "disable": true
+    },
     "dev-quick": {
       "mode": "primary",
       "model": "openai/gpt-6.1-terra",
@@ -110,14 +114,20 @@
         "websearch": "allow",
         "skill": "allow",
         "gpd-*": "deny",
-        "task": { "*": "deny" }
+        "task": {
+          "*": "deny"
+        }
       }
     },
     "pm-arch": {
       "mode": "primary",
       "model": "openai/gpt-6.1-terra",
-      "plan": { "reasoningEffort": "none" },
-      "creative": { "reasoningEffort": "high" },
+      "plan": {
+        "reasoningEffort": "none"
+      },
+      "creative": {
+        "reasoningEffort": "high"
+      },
       "color": "#4A90E2",
       "description": "PM and Architect. Refines requirements with you, produces implementation plans, delegates to test-engineer and software-engineer subagents, reviews their output.",
       "prompt": "{file:./prompts/pm-arch.md}",
@@ -156,14 +166,20 @@
         "websearch": "allow",
         "skill": "allow",
         "gpd-*": "deny",
-        "task": { "*": "deny" }
+        "task": {
+          "*": "deny"
+        }
       }
     },
     "research-lead": {
       "mode": "primary",
       "model": "openai/gpt-6.2-sol",
-      "plan": { "temperature": 0.1 },
-      "creative": { "temperature": 0.6 },
+      "plan": {
+        "temperature": 0.1
+      },
+      "creative": {
+        "temperature": 0.6
+      },
       "color": "#2E8B57",
       "description": "Deep dataset research lead. Delegates bounded milestones to lower-tier specialists, actively verifies evidence, and keeps the user aligned on progress and direction.",
       "prompt": "{file:./agents/research-lead.md}",

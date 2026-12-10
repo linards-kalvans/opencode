@@ -77,6 +77,13 @@ def test_agent_frontmatter(agent_name: str, expected_mode: str) -> None:
     assert frontmatter.get("model"), f"model missing in {agent_name}"
 
 
+def test_default_agent_is_pm_arch() -> None:
+    config = load_config()
+    assert config["default_agent"] == "pm-arch"
+    assert config["agent"]["pm-arch"]["mode"] == "primary"
+    assert config["websearch"]["provider"] == "tavily"
+
+
 def test_opencode_registers_research_lead() -> None:
     config = load_config()
     research_lead = config["agent"]["research-lead"]
@@ -149,12 +156,17 @@ def test_home_directory_access_is_pre_authorized() -> None:
     permission = load_config()["permission"]
     assert permission["read"] == "allow"
     assert permission["edit"] == "allow"
+    assert permission["webfetch"] == "allow"
+    assert permission["websearch"] == "allow"
     assert permission["external_directory"] == {
         "*": "ask",
         "/home/linards": "allow",
         "/home/linards/**": "allow",
         "/data/applications/home/linards": "allow",
         "/data/applications/home/linards/**": "allow",
+        "/tmp": "allow",
+        "/tmp/*": "allow",
+        "/tmp/**": "allow",
     }
     for agent_name in ["pm-arch", "research-quick", "research-lead"]:
         assert load_config()["agent"][agent_name]["permission"]["edit"] == "allow"

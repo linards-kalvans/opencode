@@ -1,51 +1,71 @@
 #!/usr/bin/env python3
-"""Recover an unresponsive server; never restart merely for a long model call."""
+"""Recover an unresponsive OpenCode service; never restart merely for a long model call — V2.
 
-import json
+V1 polled `http://127.0.0.1:34973/global/health` and restarted `kimaki.service`, which *owned* the
+OpenCode process. On V2 they are separate: the service is its own process, so restarting Kimaki
+cannot fix it (and used to hide the failure). This probes `GET /api/info` with the service
+credentials and restarts the service, then the bot once, so its socket is re-established.
+"""
+
+from __future__ import annotations
+
 import subprocess
+import sys
 import time
 from pathlib import Path
-from urllib.request import urlopen
 
-URL = "http://127.0.0.1:34973/global/health"
+for candidate in (Path.home() / ".hermes/scripts", Path("/home/linards/.hermes/scripts")):
+    if candidate.is_dir():
+        sys.path.insert(0, str(candidate))
+        break
+import opencode_v2 as oc  # noqa: E402
+
 STATE = Path.home() / ".cache/kimaki-healthcheck/last-restart"
 COOLDOWN = 300
 
 
-def healthy():
+def healthy() -> bool:
     try:
-        with urlopen(URL, timeout=5) as response:
-            return response.status == 200 and json.load(response).get("healthy") is True
-    except (OSError, ValueError, AttributeError):
+        payload = oc.api("/api/info", timeout=5)
+    except Exception:  # noqa: BLE001 - unreachable/unauthenticated is exactly what we test for
         return False
+    if isinstance(payload, dict) and "data" in payload:
+        payload = payload["data"]
+    return isinstance(payload, dict) and bool(payload)
 
 
-def main():
-    active = subprocess.run(
-        ["systemctl", "--user", "is-active", "--quiet", "kimaki.service"]
-    )
-    if active.returncode:
-        print("Kimaki is inactive; leaving service recovery to systemd.")
-        return
+def restart_service() -> None:
+    subprocess.run(["opencode", "service", "restart"], check=False, timeout=120)
+
+
+def main() -> None:
     if healthy():
-        print("Kimaki-managed OpenCode is healthy.")
+        print("OpenCode service is healthy.")
         return
     time.sleep(5)
     if healthy():
-        print("OpenCode recovered on the second health probe.")
+        print("OpenCode service recovered on the second health probe.")
         return
+
     now = time.time()
     try:
         last = float(STATE.read_text())
     except (OSError, ValueError):
         last = 0
     if now - last < COOLDOWN:
-        print("OpenCode is unhealthy; restart cooldown is active.")
+        print("OpenCode service is unhealthy; restart cooldown is active.")
         return
+
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(str(now))
-    print("Two failed health probes; restarting Kimaki and its managed OpenCode.", flush=True)
-    subprocess.run(["systemctl", "--user", "restart", "kimaki.service"], check=True)
+    print("Two failed health probes; restarting the OpenCode service.", flush=True)
+    restart_service()
+
+    # The bot's connection to the service dies with it; restart it once, and only if it was running.
+    active = subprocess.run(["systemctl", "--user", "is-active", "--quiet", "kimaki.service"])
+    if active.returncode == 0:
+        subprocess.run(["systemctl", "--user", "restart", "kimaki.service"], check=False, timeout=120)
+        print("Restarted kimaki.service to reconnect.")
 
 
 if __name__ == "__main__":
