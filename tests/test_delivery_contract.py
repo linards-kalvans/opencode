@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pytest
 
 from delivery.contract import ContractError, freeze, validate, verify
+from delivery import contract as contract_module
 
 
 @pytest.fixture
@@ -76,3 +77,12 @@ def test_rejects_malformed_and_internal_symlink_ancestor(tmp_path, contract):
         freeze(tmp_path, contract, ["link/test.py"])
     with pytest.raises(ContractError):
         freeze(tmp_path, contract, [[]])
+
+
+def test_protected_path_accepts_symlinked_project_root(tmp_path):
+    real = tmp_path / "real"
+    (real / "evidence").mkdir(parents=True)
+    (real / "evidence" / "report.json").write_text("{}")
+    alias = tmp_path / "alias"
+    alias.symlink_to(real, target_is_directory=True)
+    assert contract_module._path(alias, "evidence/report.json") == real.resolve() / "evidence" / "report.json"

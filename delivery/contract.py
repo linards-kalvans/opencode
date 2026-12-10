@@ -76,6 +76,7 @@ def validate(index):
 def _path(root, name):
     if not isinstance(name, str) or not name or Path(name).is_absolute() or ".." in Path(name).parts or name == ".":
         raise ContractError(f"invalid protected path: {name!r}")
+    root = Path(root).resolve(strict=True)
     path = root / name
     current = root
     for component in Path(name).parts:
