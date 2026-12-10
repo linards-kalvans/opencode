@@ -19,3 +19,5 @@ every read-modify-write operation. `write` uses atomic replacement. Transitions
 intentionally do not allow verification or delivery until a real completion
 gate and integration checks exist. Retry and repair limits, Git reconciliation,
 state ownership and authorization are not enforced here yet.
+
+An experimental, deliberately non-completing Phase 2 checker is described in [phase2.md](../docs/implementation/phase2.md). It cannot authorize verification.
