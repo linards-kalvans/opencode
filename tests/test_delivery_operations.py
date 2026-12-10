@@ -95,7 +95,7 @@ def test_junit_ingestion(tmp_path):
     update(path, evidence=[])
     manifest = data(d / 'evidence' / 'run.json')
     manifest['evidence_id'] = 'new'
-    report = tmp_path / 'real.xml'
+    report = d / 'real.xml'
     report.write_text('<testsuite><testcase name="real"/><testcase name="skip"><skipped/></testcase></testsuite>')
     operations.ingest(tmp_path, d, manifest, report)
     assert data(d / 'evidence' / 'new.json')['counts'] == {'discovered': 2, 'passed': 1, 'failed': 0, 'skipped': 1}

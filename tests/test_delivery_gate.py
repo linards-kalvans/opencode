@@ -205,6 +205,7 @@ def test_developer_test_outside_protected_directory(tmp_path):
 def test_lock_rechecked_after_evidence(tmp_path, monkeypatch):
     from delivery import gate
     d = setup_delivery(tmp_path)
+    (tmp_path / '.git' / 'info' / 'exclude').write_text('acceptance/new.py\n')
     before = (d / 'state.json').read_bytes()
     original = gate.evidence
     def change_lock(*args):
@@ -258,6 +259,56 @@ def test_junit_clean_declared_totals(tmp_path):
     report = tmp_path / 'report.xml'
     report.write_text('<testsuites tests="1" failures="0" errors="0" skipped="0"><testsuite tests="1" failures="0" errors="0" skipped="0"><testcase name="ok"/></testsuite></testsuites>')
     assert gate.junit(report) == {'ok': 'passed'}
+
+
+def test_junit_allows_metadata_and_rejects_nested_suite_outcome(tmp_path):
+    from delivery import gate
+    report = tmp_path / 'report.xml'
+    report.write_text('<testsuite><properties><property name="x" value="y"/></properties><testcase name="ok"><properties><property name="x" value="y"/></properties><system-out>output</system-out></testcase></testsuite>')
+    assert gate.junit(report) == {'ok': 'passed'}
+    report.write_text('<testsuite><properties><property name="x"><failure/></property></properties><testcase name="ok"/></testsuite>')
+    with pytest.raises(gate.GateError):
+        gate.junit(report)
+
+
+@pytest.mark.parametrize('child', [
+    '<foo><failure/></foo>', '<foo/>', '<system-out><failure/></system-out>',
+    '<properties><property name="x"><skipped/></property></properties>',
+    '<failure><error/></failure>', '<system-err><testcase name="hidden"/></system-err>',
+])
+def test_junit_rejects_unknown_and_nested_children(tmp_path, child):
+    from delivery import gate
+    report = tmp_path / 'report.xml'
+    report.write_text(f'<testsuite tests="1" failures="0" errors="0" skipped="0"><testcase name="ok">{child}</testcase></testsuite>')
+    with pytest.raises(gate.GateError):
+        gate.junit(report)
+
+
+def test_identity_rejects_untracked_runtime_but_allows_ignored(tmp_path):
+    from delivery import gate
+    d = setup_delivery(tmp_path)
+    record = json.loads((d / 'state.json').read_text())
+    (d / 'runtime_config.py').write_text('ENABLED = True\n')
+    assert gate.identity(tmp_path, record) == record['git']['candidate_commit']
+    (tmp_path / 'runtime_config.py').write_text('ENABLED = True\n')
+    with pytest.raises(gate.GateError):
+        gate.identity(tmp_path, record)
+
+
+@pytest.mark.parametrize('change', ['staged', 'renamed', 'deleted'])
+def test_identity_rejects_tracked_changes(tmp_path, change):
+    from delivery import gate
+    d = setup_delivery(tmp_path)
+    record = json.loads((d / 'state.json').read_text())
+    if change == 'staged':
+        (tmp_path / 'acceptance' / 'test.py').write_text('changed\n')
+        run_git(tmp_path, 'add', 'acceptance/test.py')
+    elif change == 'renamed':
+        run_git(tmp_path, 'mv', 'acceptance/test.py', 'acceptance/renamed.py')
+    else:
+        (tmp_path / 'acceptance' / 'test.py').unlink()
+    with pytest.raises(gate.GateError):
+        gate.identity(tmp_path, record)
 
 
 @pytest.mark.parametrize('effect', [{'commit': {'status': 'pending'}}, {'commit': {'status': 'unknown'}}, [], {'commit': None}])

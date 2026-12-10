@@ -38,6 +38,8 @@ def identity(root, record):
         raise GateError('candidate or branch does not match HEAD')
     if git(root, 'status', '--porcelain', '--untracked-files=no'):
         raise GateError('tracked worktree is dirty')
+    if git(root, 'status', '--porcelain', '--untracked-files=all'):
+        raise GateError('worktree contains unignored untracked files')
     base = info.get('base_commit')
     if not isinstance(base, str) or git(root, 'rev-parse', '--verify', base + '^{commit}') != base:
         raise GateError('base commit must be a full commit ID')
@@ -67,6 +69,10 @@ def junit(path):
         raise GateError(f'invalid JUnit report: {exc}') from exc
     if root.tag not in {'testsuite', 'testsuites'}:
         raise GateError('invalid JUnit root')
+    def metadata(node):
+        forbidden = {'failure', 'error', 'skipped', 'testcase', 'testsuite', 'testsuites'}
+        if any(item.tag in forbidden for item in node.iter() if item is not node):
+            raise GateError('invalid nested JUnit structure')
     results = {}
     def visit(node):
         if node.tag not in ('testsuites', 'testsuite'):
@@ -84,8 +90,10 @@ def junit(path):
                 if not nonempty(name) or name in results:
                     raise GateError('missing or duplicate JUnit test ID')
                 outcomes = [item.tag for item in child if item.tag in ('failure', 'error', 'skipped')]
-                if len(outcomes) > 1 or any(item.tag in ('testcase', 'testsuite', 'testsuites') for item in child):
+                if len(outcomes) > 1 or any(item.tag not in ('failure', 'error', 'skipped', 'system-out', 'system-err', 'properties') for item in child):
                     raise GateError('invalid JUnit testcase structure')
+                for item in child:
+                    metadata(item)
                 outcome = outcomes[0] if outcomes else None
                 results[name] = 'skipped' if outcome == 'skipped' else 'failed' if outcome else 'passed'
                 counts['tests'] += 1
@@ -95,6 +103,8 @@ def junit(path):
                 raise GateError('invalid suite-level JUnit outcome or structure')
             elif child.tag not in ('properties', 'system-out', 'system-err'):
                 raise GateError('invalid JUnit suite child')
+            else:
+                metadata(child)
         for key, actual in counts.items():
             declared = node.get(key)
             if declared is not None and (not declared.isascii() or not declared.isdigit() or int(declared) != actual):
