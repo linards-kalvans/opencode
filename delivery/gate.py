@@ -115,7 +115,7 @@ def artifacts(root, directory, entries):
     return result
 
 
-def evidence(root, directory, index, record, head):
+def evidence(root, directory, index, record, head, require_complete=True):
     ids = record.get('evidence')
     if not isinstance(ids, list) or not ids or any(not isinstance(i, str) for i in ids) or len(ids) != len(set(ids)):
         raise GateError('evidence IDs required and unique')
@@ -184,6 +184,8 @@ def evidence(root, directory, index, record, head):
             manual[criterion] = True
         else:
             raise GateError(f'{ident}: unknown evidence kind')
+    if not require_complete:
+        return
     errors = []
     for criterion in index['criteria']:
         if not criterion['required']:

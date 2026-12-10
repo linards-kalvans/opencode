@@ -46,6 +46,10 @@ def main():
         acceptance = json.loads((path / 'acceptance.json').read_text())
         print(json.dumps({'delivery_id': ident, 'status': state.get('status'),
                           'candidate': state.get('git', {}).get('candidate_commit'),
+                          'base': state.get('git', {}).get('base_commit'), 'branch': state.get('git', {}).get('branch'),
+                          'contract': state.get('contract'),
+                          'lock': {'acceptance_lock_present': (path / 'acceptance-lock.json').is_file(), 'trusted_lock_present': (path / 'trusted-lock.json').is_file()},
+                          'run': state.get('run'), 'budgets': state.get('budgets'), 'slices': state.get('slices'), 'side_effects': state.get('side_effects'),
                           'next_action': state.get('next_action'), 'blocker': state.get('blocker'),
                           'attempts': state.get('attempts'), 'criteria': acceptance.get('criteria'),
                           'evidence': state.get('evidence')}, indent=2))
@@ -59,7 +63,7 @@ def main():
                    'evaluate': 'Independently evaluate the current candidate for this delivery ID'}[args.action]
     print('Select dev-lead and send this request:')
     print(f'{instruction}: {args.argument}')
-    print('Read the relevant delivery skills from the active configuration. Treat the missing completion gate as a blocker.')
+    print('Read the relevant delivery skills from the active configuration. Use delivery.operations for reconciliation and budgets, and delivery.gate for verification.')
 
 
 if __name__ == '__main__':

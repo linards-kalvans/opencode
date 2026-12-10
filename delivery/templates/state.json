@@ -25,5 +25,22 @@
   },
   "evidence": [],
   "blocker": null,
-  "next_action": "Discover scope and prepare contract"
+  "next_action": "Discover scope and prepare contract",
+  "budgets": {
+    "schema_version": 1,
+    "max_slices_per_run": 6,
+    "max_repair_rounds_per_slice": 3,
+    "max_transient_retries_per_operation": 2
+  },
+  "run": {
+    "id": "initial",
+    "slices_completed": 0
+  },
+  "side_effects": {},
+  "previous_status": null,
+  "verified_candidate_commit": null,
+  "verified_contract_digest": null,
+  "verified_at": null,
+  "integration": null,
+  "delivered_at": null
 }

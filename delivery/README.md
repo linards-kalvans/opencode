@@ -18,4 +18,25 @@ A `functional-evaluation` manifest requires `result: passed`, `independent: true
 
 The delivery action revalidates the candidate and evidence and requires a hashed JSON artifact with `identifier` matching `--integration`, `candidate_commit`, `type` (`branch`, `commit`, `pr`, or `integration`), and a nonempty `result` describing the actual integration state, such as `open` or `merged`. It records the result without asserting a merge or deployment. It does not query the remote integration provider.
 
-Locks are advisory; the separate trusted digest is local and can be replaced along with all other files by a same-user process. Shell access can bypass ownership and forge roles, evidence, integration records, or state. This is a consistency gate, not a security sandbox or authenticated audit log. Budgets, safe resume reconciliation and native CLI integration remain unfinished; no agent is yet wired to this gate.
+Locks are advisory; the separate trusted digest is local and can be replaced along with all other files by a same-user process. Shell access can bypass ownership and forge roles, evidence, integration records, or state. This is a consistency gate, not a security sandbox or authenticated audit log. Native command and skill discovery and autonomous agent orchestration remain unproven.
+
+## Accounting, resume and ingestion
+
+State schema version 1 now requires versioned hard budgets and a run ID with its completed-slice counter; older state files need an explicit migration. Defaults are 6 slices per run, 3 repair rounds per slice and 2 transient retries per operation. They are limits, not advisory targets. Register each operation before executing a repair or retry, and register each completed slice once. An attempt beyond a limit atomically pauses the delivery with the limit and next action; repeated attempts cannot increment while paused. Start a uniquely named new run for a slice limit, or explicitly revise the applicable configuration after review, then reconcile. Counters do not reset on resume; repair and retry counters are keyed by slice and operation.
+
+```sh
+python -m delivery.operations run-start ID --root PROJECT --key RUN_ID
+python -m delivery.operations slice ID --root PROJECT --key SLICE_ID
+python -m delivery.operations repair ID --root PROJECT --key SLICE_ID
+python -m delivery.operations retry ID --root PROJECT --key OPERATION_ID
+python -m delivery.operations resume ID --root PROJECT
+python -m delivery.fallback status ID --root PROJECT
+python -m delivery.operations ingest ID --root PROJECT --manifest MANIFEST.json
+python -m delivery.operations ingest-junit ID --root PROJECT --manifest METADATA.json --report REPORT.xml
+```
+
+Resume checks delivery path, Git identity and tracked cleanliness, contract and protected lock, all listed evidence, side effects and counters under the state lock. It preserves state on failure, refuses pending side effects for manual reconciliation, and returns to the recorded phase and action only on success. It never executes that action or replays side effects. Record side effects as a mapping of IDs to objects with `status` of `pending` or `complete` before invoking resume. It requires an established candidate and frozen contract; earlier phases require lead reconciliation. The status command reads only and requires an ID if selection is ambiguous.
+
+For `ingest`, supply a complete version-1 manifest whose artifacts are already present under the delivery evidence directory. `ingest-junit` takes the same metadata, including actual command, workdir, environment, evaluator, timestamps, duration and exit code; it copies the supplied XML report and computes its hash and testcase counts. It does not execute the command or invent metadata. Both validate against the current candidate and locked contract before adding a unique ID to state. Invalid, stale or duplicate input leaves state unchanged. A crash between artifact creation and state replacement can leave an unlisted file; inspect and remove that orphan manually before retrying.
+
+These checks establish local consistency of supplied files and declarations only. They do not authenticate the runner, prove the command was executed, establish reviewer independence, or protect against same-user edits.

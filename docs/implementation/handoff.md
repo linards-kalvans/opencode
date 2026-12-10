@@ -40,8 +40,8 @@ Statuses apply to the complete required criterion, not merely its implemented po
 | H-09 | failed | Local candidate-bound manifests and artifacts are validated; independent provenance and complete runtime execution remain unproven. |
 | H-10 | failed | Local gate parses JUnit and enforces required checks; native orchestration and full end-to-end execution remain unproven. |
 | H-11 | failed | Local verified and delivered transitions are distinct and fixture-tested; remote integration verification and end-to-end workflow remain unproven. |
-| H-12 | failed | State primitive preserves counters across a simulated interruption; Git reconciliation and end-to-end resume absent. |
-| H-13 | failed | Counters stored but budgets and enforcement absent. |
+| H-12 | failed | Helper fixture preserves repair counters and checks Git, contract, evidence and side effects on resume; autonomous execution of the next action and full runtime workflow remain unproven. |
+| H-13 | failed | Helper tests enforce all three persisted budgets and pause on exhaustion; full orchestrator enforcement and runtime recovery remain unproven. |
 | H-14 | not_run | Browser and non-browser demonstrations absent. |
 | H-15 | not_run | Independent code review performed, but no independent functional evaluator or repair demonstration. |
 | H-16 | failed | Existing Superpowers plugin remains floating; pin, injection and discovery compatibility unverified. |
@@ -54,4 +54,4 @@ Statuses apply to the complete required criterion, not merely its implemented po
 
 Native edit permissions are not a sandbox: same-user shell processes and the existing filesystem MCP rooted at `/home/linards` can bypass intended ownership restrictions. No claim of tamper-proof isolation is made. Superpowers remains unpinned to preserve existing behavior until compatibility is proven; automatic injection remains unresolved. No model availability beyond listing was verified.
 
-Continue in this worktree: strengthen authenticated lock/amendment governance, implement budgets and safe resume and integrate the local gate; establish actual permission/delegation and native command/skill discovery smoke tests; run real browser and CLI fixtures and independent revalidation; pin or safely migrate Superpowers with discovery evidence; finish FK Cēsis and Pacebase pilot instructions. Do not touch those projects for this implementation. Neither pilot has been initialized, so there are no pilot resources to clean up. Preserve the existing default and do not push or merge.
+Continue in this worktree: strengthen authenticated lock/amendment governance, integrate the local budget, resume and gate helpers into actual agent execution; establish actual permission/delegation and native command/skill discovery smoke tests; run real browser and CLI fixtures and independent revalidation; pin or safely migrate Superpowers with discovery evidence; finish FK Cēsis and Pacebase pilot instructions. Do not touch those projects for this implementation. Neither pilot has been initialized, so there are no pilot resources to clean up. Preserve the existing default and do not push or merge.

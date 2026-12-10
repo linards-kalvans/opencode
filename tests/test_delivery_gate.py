@@ -39,7 +39,7 @@ def setup_delivery(tmp_path):
              'criteria': [{'id': 'AC-1', 'description': 'works', 'expected': 'works', 'interface': 'cli',
                            'required': True, 'checks': [{'suite': 'acceptance', 'test_id': 'test_ok'}]}]}
     record = {'schema_version': 1, 'delivery_id': 'example', 'status': 'final_review', 'next_action': 'verify',
-              'attempts': {'repair_rounds': {}, 'transient_retries': {}},
+              'budgets': {'schema_version': 1, 'max_slices_per_run': 6, 'max_repair_rounds_per_slice': 3, 'max_transient_retries_per_operation': 2}, 'run': {'id': 'initial', 'slices_completed': 0}, 'attempts': {'repair_rounds': {}, 'transient_retries': {}},
               'git': {'base_commit': head, 'branch': 'fixture', 'candidate_commit': head}, 'evidence': ['run', 'evaluation', 'review']}
     put(d / 'acceptance.json', index)
     put(d / 'state.json', record)
