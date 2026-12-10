@@ -47,6 +47,13 @@ def make_server(clock=date.today):
             except (ValueError, KeyError, TypeError):
                 self.respond(400, {'message': 'Invalid item'})
                 return
+            if not isinstance(name, str) or not name.strip():
+                self.respond(400, {'message': 'Invalid item'})
+                return
+            name = name.strip()
+            if name in items:
+                self.respond(409, {'message': 'Duplicate item'})
+                return
             items.append(name)
             self.respond(201, {'message': 'Item added'})
     return ThreadingHTTPServer(('127.0.0.1', 0), Handler)

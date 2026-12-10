@@ -1,6 +1,10 @@
 import contextlib
+import json
+from pathlib import Path
 import threading
 from browser.app import make_server
+
+FIXTURES = json.loads((Path(__file__).resolve().parents[1] / "fixtures/data.json").read_text())
 
 @contextlib.contextmanager
 def server(clock):

@@ -1,6 +1,7 @@
 """Run named acceptance cases and emit JUnit from real execution."""
 import argparse
 import importlib.util
+import os
 import sys
 import time
 import traceback
@@ -18,6 +19,7 @@ def run(suite, report):
     xml = ET.Element('testsuite', name=suite)
     failed = 0
     for name in sorted(n for n in dir(cases) if n.startswith('test_')):
+        os.environ['DEMO_CASE'] = name
         start = time.monotonic()
         case = ET.SubElement(xml, 'testcase', name=name, classname=suite)
         try:

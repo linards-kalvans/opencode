@@ -40,3 +40,7 @@ Resume checks delivery path, Git identity and tracked cleanliness, contract and 
 For `ingest`, supply a complete version-1 manifest whose artifacts are already present under the delivery evidence directory. `ingest-junit` takes the same metadata, including actual command, workdir, environment, evaluator, timestamps, duration and exit code; it copies the supplied XML report and computes its hash and testcase counts. It does not execute the command or invent metadata. Both validate against the current candidate and locked contract before adding a unique ID to state. Invalid, stale or duplicate input leaves state unchanged. A crash between artifact creation and state replacement can leave an unlisted file; inspect and remove that orphan manually before retrying.
 
 These checks establish local consistency of supplied files and declarations only. They do not authenticate the runner, prove the command was executed, establish reviewer independence, or protect against same-user edits.
+
+## Real local demonstration
+
+See [Phase 3A](../docs/implementation/phase3.md) for the disposable browser and API fixtures, pinned Playwright setup, exact commands, baseline commit, actual subprocess evidence and deliberately blocked gate. The default repository unit suite does not launch a browser; browser acceptance must be run separately. The API suite needs no browser installation.

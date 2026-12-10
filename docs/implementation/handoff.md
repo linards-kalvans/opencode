@@ -12,7 +12,7 @@ The primitives validate some acceptance fields, snapshot explicitly protected pr
 - `python -m json.tool opencode.json`: passed. `git diff --check`: passed.
 - `pytest tests/test_agent_setup.py tests/test_delivery_contract.py tests/test_delivery_state.py -q`: 31 passed (25 existing, six new).
 - `pytest -q`: 37 passed, six failed. The six failures are the same pre-existing `tests/test_kimaki_healthcheck.py` failures listed in `baseline.md`.
-- Browser, API fixture, Playwright, MCP and live model execution: not run. `@playwright/test` could not be resolved locally. A `playwright` executable exists; its presence does not establish a working browser test environment.
+- At this earlier checkpoint, browser, API fixture, Playwright, MCP and live model execution were not run; see Phase 3A for subsequent fixture runs. `@playwright/test` could not be resolved locally. A `playwright` executable exists; its presence does not establish a working browser test environment.
 
 ## Phase 1 follow-up checks
 
@@ -42,16 +42,16 @@ Statuses apply to the complete required criterion, not merely its implemented po
 | H-11 | failed | Local verified and delivered transitions are distinct and fixture-tested; remote integration verification and end-to-end workflow remain unproven. |
 | H-12 | failed | Helper fixture preserves repair counters and checks Git, contract, evidence and side effects on resume; autonomous execution of the next action and full runtime workflow remain unproven. |
 | H-13 | failed | Helper tests enforce all three persisted budgets and pause on exhaustion; full orchestrator enforcement and runtime recovery remain unproven. |
-| H-14 | not_run | Browser and non-browser demonstrations absent. |
+| H-14 | passed | Phase 3A runs real Chromium and localhost API acceptance against baseline and candidate; see `phase3.md`. |
 | H-15 | not_run | Independent code review performed, but no independent functional evaluator or repair demonstration. |
 | H-16 | failed | Existing Superpowers plugin remains floating; pin, injection and discovery compatibility unverified. |
 | H-17 | blocked | Native files bind the lead statically; discovery/execution not proven. Read-only status fallback is tested; other fallback actions format prompts only. |
-| H-18 | failed | Capability classification absent. |
-| H-19 | not_run | No demonstration was run. Existing untracked `CODEX-*` files left untouched. |
+| H-18 | passed | Phase 3A classifies an actual unavailable Chromium launch as blocked; missing and empty reports fail closed. Broader runtime capability orchestration remains unproven. |
+| H-19 | passed | Phase 3A exercises real baseline, candidate, lock violation, defect, recovery and blocked gate; `CODEX-*` files remain untouched. See `phase3.md`. |
 | H-20 | failed | Phase 1 setup and fallback documented; complete gate, pilot and end-to-end troubleshooting instructions remain absent. |
 
 ## Security and next steps
 
 Native edit permissions are not a sandbox: same-user shell processes and the existing filesystem MCP rooted at `/home/linards` can bypass intended ownership restrictions. No claim of tamper-proof isolation is made. Superpowers remains unpinned to preserve existing behavior until compatibility is proven; automatic injection remains unresolved. No model availability beyond listing was verified.
 
-Continue in this worktree: strengthen authenticated lock/amendment governance, integrate the local budget, resume and gate helpers into actual agent execution; establish actual permission/delegation and native command/skill discovery smoke tests; run real browser and CLI fixtures and independent revalidation; pin or safely migrate Superpowers with discovery evidence; finish FK Cēsis and Pacebase pilot instructions. Do not touch those projects for this implementation. Neither pilot has been initialized, so there are no pilot resources to clean up. Preserve the existing default and do not push or merge.
+Continue in this worktree: strengthen authenticated lock/amendment governance, integrate the local budget, resume and gate helpers into actual agent execution; establish actual permission/delegation and native command/skill discovery smoke tests; perform independent fixture revalidation; pin or safely migrate Superpowers with discovery evidence; finish FK Cēsis and Pacebase pilot instructions. Do not touch those projects for this implementation. Neither pilot has been initialized, so there are no pilot resources to clean up. Preserve the existing default and do not push or merge.
