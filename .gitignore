@@ -19,3 +19,8 @@ service.json
 # Stale backup copies
 *.bak
 *.bak-*
+
+# Synthetic delivery demonstration evidence
+examples/delivery-demo/.artifacts/
+.delivery/
+.venv/

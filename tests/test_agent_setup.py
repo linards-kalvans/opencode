@@ -170,8 +170,10 @@ def test_home_directory_access_is_pre_authorized() -> None:
     }
     for agent_name in ["pm-arch", "research-quick", "research-lead"]:
         assert load_config()["agent"][agent_name]["permission"]["edit"] == "allow"
+    scoped_delivery_agents = {"acceptance-engineer", "delivery-engineer", "functional-evaluator"}
     for path in (ROOT / "agents").glob("*.md"):
-        assert "external_directory:" not in read_text(path)
+        if path.stem not in scoped_delivery_agents:
+            assert "external_directory:" not in read_text(path)
     assert "  edit: deny" in read_text(ROOT / "agents" / "code-reviewer.md")
 
 
@@ -248,7 +250,8 @@ def test_research_modes_use_requested_models_and_delegation_boundaries() -> None
     for name in ["research-quick", "research-lead"]:
         agent = config["agent"][name]
         assert agent["mode"] == "primary"
-        assert agent["model"] == "openai/gpt-6.2-sol"
+        expected = "openai/gpt-6.2-sol" if name == "research-lead" else "openai/gpt-6.1-terra"
+        assert agent["model"] == expected
         assert parse_frontmatter(AGENT_FILES[name])["model"] == agent["model"]
         assert agent["prompt"] == "{file:./agents/" + name + ".md}"
         assert agent["permission"]["gpd-*"] == "deny"

@@ -12,9 +12,11 @@ This directory (`/home/linards/.config/opencode/`) is the user's **OpenCode runt
 
 ### Multi-agent workflow (`opencode.json` + `agents/*.md`)
 
-Default OpenCode `build` and `plan` agents are **disabled**. The primary agent is **`pm-arch`** (PM + Architect, prompt at `prompts/pm-arch.md`). Research has two selectable primary agents: `research-quick` performs focused analysis directly using `openai/gpt-6.1-terra` without delegation; `research-lead` uses the same lead model to supervise deeper work across configured lower-tier specialists. Both `pm-arch` and `research-lead` can delegate to their allowed agents.
+Default OpenCode `build` and `plan` agents are **disabled**. The primary agent is **`pm-arch`** (PM + Architect, prompt at `prompts/pm-arch.md`). Research has two selectable primary agents: `research-quick` performs focused analysis directly using `openai/gpt-6.1-terra` without delegation; `research-lead` uses `openai/gpt-6.2-sol` to supervise deeper work across configured lower-tier specialists. Both `pm-arch` and `research-lead` can delegate to their allowed agents. `dev-lead` is an additional opt-in primary (`openai/gpt-6.2-sol`) with the named acceptance, delivery, evaluator, review, documentation and recovery allowlist. Its completion gate is not implemented, so it must not claim verified delivery.
 
-Subagents (all in `agents/`, all with `task: "*" deny` so they cannot recurse):
+Delivery subagents are registered only in `agents/`: `acceptance-engineer` owns acceptance tests and fixtures, `delivery-engineer` owns implementation and developer tests, and `functional-evaluator` owns evaluation evidence. Their task permissions deny delegation. Native edit rules are not a sandbox: shell access can bypass them, and project-specific frozen paths require lead governance. The new roles deny filesystem MCP and Trello. See `delivery/ADAPTER.md` and `docs/implementation/phase1.md`.
+
+Existing software subagents (in `agents/`):
 
 - `test-engineer` — writes focused tests when needed; RED phase only for TDD; `opencode-go/deepseek-v4-pro`
 - `software-engineer` — implements with simple, tested, or TDD verification; `opencode-go/minimax-m3`
@@ -26,15 +28,15 @@ Delegation follows the verification mode: **simple** tasks skip tests, **tested*
 
 When editing these prompts: the caveman-lite output style and the GPD MCP tool boundary block (see below) are intentional — don't normalize them away.
 
-### GPD MCP filter plugin (`plugin/gpd-mcp-filter.ts`)
+### GPD MCP filter plugin (`plugin/gpd-mcp-filter/index.ts`)
 
-Registered in `opencode.json` under `plugin`. Three-layer block of `gpd-*` MCP tools for the agents in `TARGET_AGENTS`:
+Registered in `opencode.json` under `plugin`. Three-layer block of `gpd-*` MCP tools for the agents in `TARGET`:
 
 1. Per-agent `"gpd-*": deny` in each agent's frontmatter (config layer)
-2. Prompt-level instruction injected via `experimental.chat.system.transform` hook
+2. Prompt-level instruction injected via v2 session hooks
 3. Fail-closed runtime block in `tool.execute.before` (throws if a target agent calls a `gpd-*` tool)
 
-If you add a new subagent, also add its name to `TARGET_AGENTS` in `plugin/gpd-mcp-filter.ts` **and** its test in `plugin/gpd-mcp-filter.test.ts`, otherwise the block won't apply.
+If you add a new subagent, also add its name to `TARGET` in `plugin/gpd-mcp-filter/index.ts` **and** its test in `plugin/gpd-mcp-filter/index.test.ts`, otherwise the block won't apply.
 
 ### MCP servers (`opencode.json`)
 

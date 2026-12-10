@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "evidence_id": null,
+  "kind": "junit",
+  "candidate_commit": null,
+  "branch": null,
+  "contract_revision": null,
+  "contract_digest": null,
+  "evaluator": {"identity": null, "role": null},
+  "command": null,
+  "working_directory": null,
+  "environment": null,
+  "suite": null,
+  "check_kind": null,
+  "started_at": null,
+  "finished_at": null,
+  "duration_seconds": null,
+  "exit_code": null,
+  "findings": [],
+  "artifacts": [],
+  "report": null,
+  "counts": null
+}

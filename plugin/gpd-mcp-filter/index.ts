@@ -9,6 +9,10 @@ import { Plugin } from "@opencode/plugin"
 
 const TARGET = new Set([
   "dev-quick",
+  "dev-lead",
+  "acceptance-engineer",
+  "delivery-engineer",
+  "functional-evaluator",
   "pm-arch",
   "research-quick",
   "research-lead",
