@@ -18,7 +18,7 @@ def front(path):
 
 def test_primary_and_unchanged_models():
     cfg = json.loads((ROOT / 'opencode.json').read_text())
-    assert cfg['default_agent'] == 'pm-arch'
+    assert cfg['default_agent'] == 'dev-lead'
     for agent, model in {'dev-quick': 'openai/gpt-6.1-terra', 'pm-arch': 'openai/gpt-6.1-terra',
                          'research-quick': 'openai/gpt-6.1-terra', 'research-lead': 'openai/gpt-6.2-sol',
                          'dev-lead': 'openai/gpt-6.1-terra'}.items():

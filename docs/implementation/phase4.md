@@ -1,6 +1,6 @@
 # Phase 4: pilot instructions and rollout
 
-Status: `dev-lead` remains opt-in. `pm-arch` remains the default agent. Do not merge or switch the default until pilots provide evidence. Verification was recorded for the source candidate `c8d66fe`; this document is a post-verification metadata change and does not extend that verification.
+Status: `dev-lead` is the default agent following an explicit post-verification user decision; `pm-arch` remains selectable. Verification was recorded for source candidate `c8d66fe`; this document is a post-verification metadata change and does not extend that verification.
 
 ## Prerequisites
 
@@ -97,7 +97,7 @@ Before considering `dev-lead` as default:
 2. Native command, skill and delegation behavior is validated in the running OpenCode version, not just static config.
 3. Independent evaluation/review remains separate and evidence-bound.
 4. The operational cost of clean/untracked/submodule checks and protected-input declarations is acceptable.
-5. Rollback is simple: keep `pm-arch` default and remove the opt-in agent/config if pilots regress.
+5. Rollback is simple: switch `default_agent` back to `pm-arch`, restore channel pins from the database backup, and reload configuration.
 
 ## Cleanup
 

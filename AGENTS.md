@@ -51,7 +51,7 @@ This repository stores a personal OpenCode configuration with specialized agents
 
 ## Agent inventory
 - `dev-quick` — small development tasks and project questions, handled directly without subagents
-- `dev-lead` — opt-in acceptance-driven delivery lead (`openai/gpt-6.1-terra`); mechanically gated and verified against the synthetic demo
+- `dev-lead` — default acceptance-driven delivery lead (`openai/gpt-6.1-terra`); mechanically gated and verified against the synthetic demo
 - `acceptance-engineer` — acceptance tests and fixtures (`openai/gpt-6.1-terra`)
 - `delivery-engineer` — implementation and developer tests (`opencode-go/deepseek-v4.1-flash`)
 - `functional-evaluator` — independent evidence and defects (`openai/gpt-6.2-sol`)
@@ -66,15 +66,15 @@ This repository stores a personal OpenCode configuration with specialized agents
 - existing software subagents: `test-engineer`, `software-engineer`, `docs-writer`, `code-reviewer`
 
 ## Development modes
-Select `dev-quick` for code explanations, project questions, bug fixes, and small
+The default agent is `dev-lead`, which owns acceptance-driven delivery with
+independently validated evidence and the mechanical completion gate.
+Select `dev-quick` for code explanations, project questions, bug fixes and small
 features. It uses `openai/gpt-6.1-terra`, reads and changes code itself, and verifies
 proportionally without delegation or mandatory SDLC phases. Questions alone do
-not trigger edits. Select `pm-arch` for work needing architecture planning and
-coordinated specialist delivery. Neither mode needs routine plan approval.
-`dev-lead` is an additional opt-in mode; its mechanical gate is incomplete, so
-it must report verification as blocked until that gate is implemented. See
-`delivery/ADAPTER.md` and `docs/implementation/phase1.md` for setup, ownership,
-command fallback and known limitations.
+not trigger edits. Select `pm-arch` for architecture planning and coordinated
+specialist delivery without the delivery gate. None of these modes needs routine
+plan approval. See `delivery/ADAPTER.md` and `docs/implementation/phase4.md` for
+setup, ownership, pilot instructions and known limitations.
 
 ## Optional Trello project tracking
 Trello is an optional cross-session status view for substantial software

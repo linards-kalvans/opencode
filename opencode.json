@@ -37,7 +37,7 @@
     }
   },
   "model": "llamapcpp/bonsai-2-27b",
-  "default_agent": "pm-arch",
+  "default_agent": "dev-lead",
   "websearch": {
     "provider": "tavily"
   },

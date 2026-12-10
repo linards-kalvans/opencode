@@ -2,7 +2,7 @@
 
 Branch `feat/dev-lead-harness`, base `5caa5e1`. The opt-in acceptance-driven harness is implemented and mechanically verified for candidate **`c8d66fe`** at contract revision 2. The canonical demo state records `verified` with verified candidate `c8d66fe7e97d98ad1d2658275ca53e63cfebefde`, contract digest `sha256:62c5663e936b6e8d0d5c24a8186484f21c4fae4c2460a3b1b5fec3f6edd3ac5a` and timestamp `2026-12-10T08:08:17Z`. Pilot documentation is a later metadata commit and is not covered by that verification.
 
-`pm-arch` remains the default; `dev-quick`, research agents, model routing and unrelated projects were not changed. Nothing was pushed or merged. FK Cēsis and Pacebase were not modified. Superpowers remains unpinned, and native command/skill discovery plus live delegation/denial remain unverified.
+`pm-arch` remains available and selectable, but the default agent was switched to `dev-lead` by explicit post-verification user decision. `dev-quick`, research agents, model routing and unrelated projects were not changed. Nothing was pushed or merged. FK Cēsis and Pacebase were not modified. Superpowers remains unpinned, and native command/skill discovery plus live delegation/denial remain unverified.
 
 ## Implemented
 
@@ -34,7 +34,7 @@ Status is for the complete required criterion, not the implemented portion.
 
 | ID | Status | Evidence / remaining gap |
 |---|---|---|
-| H-01 | passed | Existing config comparison and agent tests; `pm-arch` default; models preserved. |
+| H-01 | passed | Existing config comparison and agent tests; `pm-arch` was default at verification; models preserved. |
 | H-02 | blocked | `dev-lead` and specialists register statically; no live Task delegation smoke was executed. |
 | H-03 | blocked | Scoped permission rules and GPD filter test pass; no actual denied tool operation was exercised at runtime. Shell can bypass native edits. |
 | H-04 | blocked | Contract approval validation and state transitions tested; no observed live agent approval flow. |
@@ -70,4 +70,4 @@ Status is for the complete required criterion, not the implemented portion.
 2. Validate native OpenCode command/skill discovery, live Task delegation and actual permission denial before promoting the workflow.
 3. Pin or curate Superpowers only after a tested migration that preserves existing modes.
 4. Consider engineering work for authenticated isolation or external CI only if pilot evidence justifies it.
-5. Keep `pm-arch` default. Do not merge, deploy or change production integrations without explicit authorization.
+5. `dev-lead` is now the explicit user-selected default; keep `pm-arch` available for planning-only work and do not push, deploy or change production integrations without explicit authorization.

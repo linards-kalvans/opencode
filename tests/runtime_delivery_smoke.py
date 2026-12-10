@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory(prefix='oc-delivery-smoke-') as name:
         completed = subprocess.run([BIN, *args], cwd=scratch, env=env, text=True, capture_output=True, timeout=30, check=True)
         return json.loads(completed.stdout)
     sources = run('debug', 'config', '--standalone')
-    assert any(x.get('path') == str(config / 'opencode.json') and x.get('info', {}).get('default_agent') == 'pm-arch' for x in sources)
+    assert any(x.get('path') == str(config / 'opencode.json') and x.get('info', {}).get('default_agent') == 'dev-lead' for x in sources)
     agents = {x['id']: x for x in run('debug', 'agents', '--standalone')}
     for name, (mode, provider, model) in EXPECTED.items():
         agent = agents[name]

@@ -77,9 +77,9 @@ def test_agent_frontmatter(agent_name: str, expected_mode: str) -> None:
     assert frontmatter.get("model"), f"model missing in {agent_name}"
 
 
-def test_default_agent_is_pm_arch() -> None:
+def test_default_agent_is_dev_lead() -> None:
     config = load_config()
-    assert config["default_agent"] == "pm-arch"
+    assert config["default_agent"] == "dev-lead"
     assert config["agent"]["pm-arch"]["mode"] == "primary"
     assert config["websearch"]["provider"] == "tavily"
 
