@@ -1,0 +1,15 @@
+{
+  "status": "blocked",
+  "role": null,
+  "slice_id": null,
+  "contract_revision": null,
+  "candidate_commit": null,
+  "criteria": [],
+  "changed_files": [],
+  "checks": [],
+  "findings": [],
+  "blockers": [
+    "Not yet executed"
+  ],
+  "next_action": "Complete the assigned work"
+}

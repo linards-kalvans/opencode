@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "contract_revision": null,
+  "contract_digest": null,
+  "candidate_commit": null,
+  "candidate_tree": null,
+  "clean_tracked": null,
+  "evaluator": {
+    "identity": null,
+    "session": null,
+    "model": null
+  },
+  "checks": [],
+  "findings": [],
+  "note": "Template only; never treat empty evidence as passing."
+}

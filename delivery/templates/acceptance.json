@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "deliverable_id": "example-delivery",
+  "contract_revision": 1,
+  "approval_policy": "material",
+  "approval_status": "pending",
+  "material_ambiguity": false,
+  "criteria": [
+    {
+      "id": "AC-01",
+      "description": "Replace with an observable scenario",
+      "interface": "cli",
+      "required": true,
+      "preconditions": [
+        "synthetic-data"
+      ],
+      "expected": "Replace with an observable outcome",
+      "checks": [
+        {
+          "suite": "acceptance",
+          "test_id": "replace-with-runnable-selector"
+        }
+      ]
+    }
+  ]
+}

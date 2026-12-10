@@ -170,8 +170,10 @@ def test_home_directory_access_is_pre_authorized() -> None:
     }
     for agent_name in ["pm-arch", "research-quick", "research-lead"]:
         assert load_config()["agent"][agent_name]["permission"]["edit"] == "allow"
+    scoped_delivery_agents = {"acceptance-engineer", "delivery-engineer", "functional-evaluator"}
     for path in (ROOT / "agents").glob("*.md"):
-        assert "external_directory:" not in read_text(path)
+        if path.stem not in scoped_delivery_agents:
+            assert "external_directory:" not in read_text(path)
     assert "  edit: deny" in read_text(ROOT / "agents" / "code-reviewer.md")
 
 

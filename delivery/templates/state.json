@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "delivery_id": "example-delivery",
+  "status": "discovering",
+  "contract": {
+    "revision": 1,
+    "digest": null,
+    "approval": "pending"
+  },
+  "git": {
+    "base_commit": null,
+    "branch": null,
+    "candidate_commit": null
+  },
+  "slices": [],
+  "attempts": {
+    "repair_rounds": {},
+    "transient_retries": {}
+  },
+  "models": {
+    "dev-lead": "openai/gpt-6.2-sol",
+    "acceptance-engineer": "openai/gpt-6.1-terra",
+    "delivery-engineer": "opencode-go/deepseek-v4.1-flash",
+    "functional-evaluator": "openai/gpt-6.2-sol"
+  },
+  "evidence": [],
+  "blocker": null,
+  "next_action": "Discover scope and prepare contract"
+}

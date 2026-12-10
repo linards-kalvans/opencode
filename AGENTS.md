@@ -51,6 +51,10 @@ This repository stores a personal OpenCode configuration with specialized agents
 
 ## Agent inventory
 - `dev-quick` — small development tasks and project questions, handled directly without subagents
+- `dev-lead` — opt-in acceptance-driven delivery lead (`openai/gpt-6.2-sol`); the mechanical completion gate is not yet implemented
+- `acceptance-engineer` — acceptance tests and fixtures (`openai/gpt-6.1-terra`)
+- `delivery-engineer` — implementation and developer tests (`opencode-go/deepseek-v4.1-flash`)
+- `functional-evaluator` — independent evidence and defects (`openai/gpt-6.2-sol`)
 - `pm-arch` — software planning and architecture
 - `research-quick` — focused dataset research by one `openai/gpt-6.1-terra` agent
 - `research-lead` — deep research supervised by `openai/gpt-6.2-sol`, with lower-tier specialists
@@ -67,6 +71,10 @@ features. It uses `openai/gpt-6.1-terra`, reads and changes code itself, and ver
 proportionally without delegation or mandatory SDLC phases. Questions alone do
 not trigger edits. Select `pm-arch` for work needing architecture planning and
 coordinated specialist delivery. Neither mode needs routine plan approval.
+`dev-lead` is an additional opt-in mode; its mechanical gate is incomplete, so
+it must report verification as blocked until that gate is implemented. See
+`delivery/ADAPTER.md` and `docs/implementation/phase1.md` for setup, ownership,
+command fallback and known limitations.
 
 ## Optional Trello project tracking
 Trello is an optional cross-session status view for substantial software

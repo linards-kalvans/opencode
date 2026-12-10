@@ -203,6 +203,33 @@
           "recovery": "allow"
         }
       }
+    },
+    "dev-lead": {
+      "mode": "primary",
+      "model": "openai/gpt-6.2-sol",
+      "color": "#6A63C5",
+      "description": "Opt-in acceptance-driven delivery lead; completion requires independently validated evidence.",
+      "prompt": "{file:./prompts/dev-lead.md}",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "skill": "allow",
+        "external_directory": {
+          "*": "deny"
+        },
+        "filesystem_*": "deny",
+        "trello_*": "deny",
+        "gpd-*": "deny",
+        "task": {
+          "*": "deny",
+          "acceptance-engineer": "allow",
+          "delivery-engineer": "allow",
+          "functional-evaluator": "allow",
+          "code-reviewer": "allow",
+          "docs-writer": "allow",
+          "recovery": "allow"
+        }
+      }
     }
   }
 }

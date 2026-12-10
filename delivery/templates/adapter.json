@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "project": "replace-me",
+  "environment": {
+    "timezone": "UTC",
+    "clock": null,
+    "synthetic_data": true,
+    "resource_prefix": null
+  },
+  "operations": {
+    "setup": {
+      "classification": "blocked",
+      "command": null,
+      "working_directory": ".",
+      "timeout_seconds": null,
+      "result_artifact": null,
+      "reason": "Not configured"
+    },
+    "start": {
+      "classification": "blocked",
+      "command": null,
+      "working_directory": ".",
+      "timeout_seconds": null,
+      "result_artifact": null,
+      "reason": "Not configured"
+    },
+    "health": {
+      "classification": "blocked",
+      "command": null,
+      "working_directory": ".",
+      "timeout_seconds": null,
+      "result_artifact": null,
+      "reason": "Not configured"
+    },
+    "reset": {
+      "classification": "blocked",
+      "command": null,
+      "working_directory": ".",
+      "timeout_seconds": null,
+      "result_artifact": null,
+      "reason": "Not configured"
+    },
+    "logs": {
+      "classification": "blocked",
+      "command": null,
+      "working_directory": ".",
+      "timeout_seconds": null,
+      "result_artifact": null,
+      "reason": "Not configured"
+    },
+    "acceptance": {
+      "classification": "blocked",
+      "command": null,
+      "working_directory": ".",
+      "timeout_seconds": null,
+      "result_artifact": null,
+      "reason": "Not configured"
+    },
+    "integration": {
+      "classification": "blocked",
+      "command": null,
+      "working_directory": ".",
+      "timeout_seconds": null,
+      "result_artifact": null,
+      "reason": "Not configured"
+    },
+    "unit": {
+      "classification": "blocked",
+      "command": null,
+      "working_directory": ".",
+      "timeout_seconds": null,
+      "result_artifact": null,
+      "reason": "Not configured"
+    },
+    "verify": {
+      "classification": "blocked",
+      "command": null,
+      "working_directory": ".",
+      "timeout_seconds": null,
+      "result_artifact": null,
+      "reason": "Not configured"
+    },
+    "stop": {
+      "classification": "blocked",
+      "command": null,
+      "working_directory": ".",
+      "timeout_seconds": null,
+      "result_artifact": null,
+      "reason": "Not configured"
+    }
+  }
+}
