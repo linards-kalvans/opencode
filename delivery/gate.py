@@ -7,6 +7,8 @@ import os
 import tempfile
 import sys
 import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+import math
 
 from delivery import contract, state
 from delivery.fallback import delivery_dir
@@ -77,80 +79,179 @@ def junit(path):
     return results
 
 
+def nonempty(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def timestamp(value):
+    if not nonempty(value):
+        raise GateError('timestamp required')
+    try:
+        parsed = datetime.fromisoformat(value.replace('Z', '+00:00'))
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            raise ValueError('timezone required')
+        return parsed
+    except ValueError:
+        raise GateError(f'invalid timestamp: {value}') from None
+
+
+def artifacts(root, directory, entries):
+    if not isinstance(entries, list) or not entries:
+        raise GateError('artifact paths and hashes required')
+    result = {}
+    for item in entries:
+        if not isinstance(item, dict) or set(item) != {'path', 'digest'}:
+            raise GateError('malformed artifact')
+        path = contract._path(root, item['path'])
+        try:
+            path.relative_to(directory / 'evidence')
+        except ValueError:
+            raise GateError('artifact must be in delivery evidence directory') from None
+        if path in result or not path.is_file() or path.stat().st_size == 0:
+            raise GateError(f'missing, empty or duplicate artifact: {path}')
+        if contract.digest(path.read_bytes()) != item['digest']:
+            raise GateError(f'artifact digest mismatch: {path}')
+        result[path] = item['digest']
+    return result
+
+
 def evidence(root, directory, index, record, head):
     ids = record.get('evidence')
-    if not isinstance(ids, list) or not ids or len(ids) != len(set(ids)):
+    if not isinstance(ids, list) or not ids or any(not isinstance(i, str) for i in ids) or len(ids) != len(set(ids)):
         raise GateError('evidence IDs required and unique')
-    mapped = {}
-    independent = False
-    review = False
+    mapped, manual = {}, {}
+    evaluation = review = False
     for ident in ids:
-        if not isinstance(ident, str) or not ident or not all(c.isalnum() or c in '-_' for c in ident):
+        if not ident or not all(c.isascii() and (c.isalnum() or c in '-_') for c in ident):
             raise GateError('invalid evidence ID')
-        manifest = load(directory / 'evidence' / (ident + '.json'))
-        if (manifest.get('candidate_commit') != head or
-            manifest.get('contract_revision') != index['contract_revision'] or
+        manifest = load(contract._path(root, f'.delivery/{directory.name}/evidence/{ident}.json'))
+        if not isinstance(manifest, dict) or type(manifest.get('schema_version')) is not int or manifest['schema_version'] != 1 or manifest.get('evidence_id') != ident:
+            raise GateError(f'{ident}: invalid evidence schema or ID')
+        if (manifest.get('candidate_commit') != head or manifest.get('branch') != record['git']['branch'] or
+            type(manifest.get('contract_revision')) is not int or manifest.get('contract_revision') != index['contract_revision'] or
             manifest.get('contract_digest') != contract.digest(contract.canonical(index))):
-            raise GateError(f'{ident}: stale evidence')
-        if manifest.get('findings') != []:
-            raise GateError(f'{ident}: unresolved or malformed findings')
-        if not isinstance(manifest.get('evaluator'), str) or not manifest['evaluator'].strip():
-            raise GateError(f'{ident}: evaluator required')
-        kind = manifest.get('kind')
-        if kind == 'review':
-            if manifest.get('result') != 'passed':
-                raise GateError('review not passed')
-            review = True
-            continue
-        if kind != 'junit' or manifest.get('independent') is not True:
-            raise GateError(f'{ident}: independent machine evidence required')
-        for field in ('suite', 'command', 'working_directory', 'started_at', 'finished_at', 'environment'):
-            if not isinstance(manifest.get(field), str) or not manifest[field].strip():
+            raise GateError(f'{ident}: stale candidate, branch or contract evidence')
+        evaluator = manifest.get('evaluator')
+        if not isinstance(evaluator, dict) or not all(nonempty(evaluator.get(k)) for k in ('identity', 'role')) or any(k in evaluator and not nonempty(evaluator[k]) for k in ('model', 'session')):
+            raise GateError(f'{ident}: evaluator identity and role required')
+        for field in ('command', 'working_directory', 'environment', 'suite'):
+            if not nonempty(manifest.get(field)):
                 raise GateError(f'{ident}: {field} required')
+        start, finish = timestamp(manifest.get('started_at')), timestamp(manifest.get('finished_at'))
+        duration = manifest.get('duration_seconds')
+        if type(duration) not in (int, float) or not math.isfinite(duration) or duration < 0 or finish < start or abs((finish-start).total_seconds() - duration) > 1:
+            raise GateError(f'{ident}: inconsistent duration')
         if type(manifest.get('exit_code')) is not int or manifest['exit_code'] != 0:
-            raise GateError(f'{ident}: runner failed')
-        report = contract._path(root, manifest.get('report'))
-        try:
-            report.relative_to(directory / 'evidence')
-        except ValueError:
-            raise GateError('report must be in delivery evidence directory') from None
-        if contract.digest(report.read_bytes()) != manifest.get('report_digest'):
-            raise GateError(f'{ident}: report digest mismatch')
-        for name, result in junit(report).items():
-            key = (manifest['suite'], name)
-            if key in mapped:
-                raise GateError(f'duplicate check evidence: {key}')
-            mapped[key] = result
-        independent = True
+            raise GateError(f'{ident}: runner failed or exit code missing')
+        findings = manifest.get('findings')
+        if not isinstance(findings, list) or any(not isinstance(f, dict) or f.get('severity') not in ('blocking', 'non-blocking') or not nonempty(f.get('description')) for f in findings):
+            raise GateError(f'{ident}: malformed findings')
+        if any(f['severity'] == 'blocking' for f in findings):
+            raise GateError(f'{ident}: unresolved blocking finding')
+        files = artifacts(root, directory, manifest.get('artifacts'))
+        kind = manifest.get('kind')
+        if kind == 'junit':
+            if not nonempty(manifest.get('check_kind')):
+                raise GateError(f'{ident}: check_kind required')
+            report = contract._path(root, manifest.get('report'))
+            if report not in files:
+                raise GateError(f'{ident}: report must be a hashed artifact')
+            results = junit(report)
+            counts = {k: list(results.values()).count(k) for k in ('passed', 'failed', 'skipped')}
+            counts['discovered'] = len(results)
+            declared = manifest.get('counts')
+            if not isinstance(declared, dict) or set(declared) != set(counts) or any(type(declared[k]) is not int or declared[k] != v for k, v in counts.items()):
+                raise GateError(f'{ident}: declared JUnit counts differ from report')
+            for name, result in results.items():
+                key = (manifest['suite'], name)
+                if key in mapped:
+                    raise GateError(f'duplicate check evidence: {key}')
+                mapped[key] = (result, manifest['check_kind'])
+        elif kind in ('functional-evaluation', 'review'):
+            if manifest.get('result') != 'passed' or manifest.get('independent') is not True:
+                raise GateError(f'{ident}: independent passing {kind} required')
+            if kind == 'functional-evaluation':
+                if evaluator['role'] != 'functional-evaluator':
+                    raise GateError(f'{ident}: functional-evaluator role required')
+                evaluation = True
+            else:
+                review = True
+        elif kind == 'manual':
+            criterion = manifest.get('criterion')
+            if not nonempty(criterion) or criterion in manual or not nonempty(manifest.get('reviewer')) or manifest.get('reviewer') != evaluator['identity'] or manifest.get('observed_result') != 'passed':
+                raise GateError(f'{ident}: incomplete or duplicate manual evidence')
+            timestamp(manifest.get('observed_at'))
+            manual[criterion] = True
+        else:
+            raise GateError(f'{ident}: unknown evidence kind')
+    errors = []
     for criterion in index['criteria']:
         if not criterion['required']:
             continue
         if criterion['interface'] == 'manual':
-            raise GateError(f"{criterion['id']}: manual acceptance unsupported")
-        for check in criterion['checks']:
-            key = (check['suite'], check['test_id'])
-            if mapped.get(key) != 'passed':
-                raise GateError(f"{criterion['id']}: {key} is {mapped.get(key, 'not_run')}")
-    if not independent or not review:
-        raise GateError('independent evaluation and review required')
+            if criterion['id'] not in manual:
+                errors.append(f"{criterion['id']}: manual evidence missing")
+        else:
+            for check in criterion['checks']:
+                key = (check['suite'], check['test_id'])
+                if mapped.get(key, ('not_run', None))[0] != 'passed':
+                    errors.append(f"{criterion['id']}: {key} is {mapped.get(key, ('not_run',))[0]}")
+    for check in index.get('required_checks', []):
+        key = (check['suite'], check['test_id'])
+        if mapped.get(key) != ('passed', check['kind']):
+            errors.append(f"required check {key} ({check['kind']}) missing or not passed")
+    if not evaluation:
+        errors.append('independent functional evaluation missing')
+    if index.get('code_review_required', True) and not review:
+        errors.append('independent code review missing')
+    if errors:
+        raise GateError('; '.join(errors))
+
+
+def validate_candidate(root, directory, record):
+    index = contract.validate(load(directory / 'acceptance.json'))
+    if index['deliverable_id'] != directory.name or record.get('delivery_id') != directory.name:
+        raise GateError('delivery ID mismatch')
+    head = identity(root, record)
+    locked_inputs(root, directory, index, record)
+    evidence(root, directory, index, record, head)
+    identity(root, record)
+    locked_inputs(root, directory, index, record)
+    return head, index
 
 
 def gate(root, directory):
     path = directory / 'state.json'
     with state.locked(path):
         record = state.read(path)
-        if record['status'] != 'final_review':
-            raise GateError('gate requires final_review state')
-        index = contract.validate(load(directory / 'acceptance.json'))
-        if index['deliverable_id'] != directory.name or record.get('delivery_id') != directory.name:
-            raise GateError('delivery ID mismatch')
-        head = identity(root, record)
-        locked_inputs(root, directory, index, record)
-        evidence(root, directory, index, record, head)
-        # Recheck mutable project inputs immediately before the atomic state update.
-        identity(root, record)
-        locked_inputs(root, directory, index, record)
-        raise GateError('verification unavailable: review provenance, required checks and resume governance are not implemented')
+        if record['status'] != 'final_review' or record.get('blocker') or any(record.get(k) is not None for k in ('verified_candidate_commit', 'verified_contract_digest', 'verified_at', 'integration', 'delivered_at')):
+            raise GateError('gate requires an unverified final_review state')
+        head, index = validate_candidate(root, directory, record)
+        record.update(status='verified', verified_candidate_commit=head,
+                      verified_contract_digest=contract.digest(contract.canonical(index)),
+                      verified_at=datetime.now(timezone.utc).isoformat(), next_action='Record integration when complete')
+        state.write(path, record)
+
+
+def mark_delivered(root, directory, identifier, artifact, digest):
+    path = directory / 'state.json'
+    with state.locked(path):
+        record = state.read(path)
+        if record['status'] != 'verified' or not nonempty(identifier) or not nonempty(artifact) or not nonempty(digest):
+            raise GateError('delivery requires verified state, integration identifier and hashed evidence')
+        timestamp(record.get('verified_at'))
+        head, index = validate_candidate(root, directory, record)
+        if record.get('verified_candidate_commit') != head or record.get('verified_contract_digest') != contract.digest(contract.canonical(index)):
+            raise GateError('verified candidate or contract mismatch')
+        artifacts(root, directory, [{'path': artifact, 'digest': digest}])
+        integration = load(contract._path(root, artifact))
+        if (not isinstance(integration, dict) or integration.get('identifier') != identifier or
+            integration.get('candidate_commit') != head or integration.get('type') not in ('branch', 'commit', 'pr', 'integration') or
+            not nonempty(integration.get('result'))):
+            raise GateError('integration evidence must bind identifier, type, result and candidate')
+        record.update(status='delivered', integration={'identifier': identifier, 'artifact': artifact, 'digest': digest},
+                      delivered_at=datetime.now(timezone.utc).isoformat(), next_action='Delivery recorded')
+        state.write(path, record)
 
 
 def atomic_json(path, value):
@@ -207,18 +308,24 @@ def freeze_lock(root, directory, role, paths, reason):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['gate', 'freeze'])
+    parser.add_argument('action', choices=['gate', 'freeze', 'mark-delivered'])
     parser.add_argument('id')
     parser.add_argument('--root', type=Path, default=Path.cwd())
     parser.add_argument('--role')
     parser.add_argument('--path', action='append', default=[])
     parser.add_argument('--reason')
+    parser.add_argument('--integration')
+    parser.add_argument('--artifact')
+    parser.add_argument('--digest')
     args = parser.parse_args()
     root = args.root.resolve(strict=True)
     directory = delivery_dir(root, args.id)
     if args.action == 'gate':
         gate(root, directory)
         print('verified')
+    elif args.action == 'mark-delivered':
+        mark_delivered(root, directory, args.integration, args.artifact, args.digest)
+        print('delivered')
     else:
         freeze_lock(root, directory, args.role, args.path, args.reason)
         print('lock recorded')

@@ -1,23 +1,21 @@
-# Delivery primitives (incomplete)
+# Local delivery gate
 
-These are internal building blocks, not a usable delivery harness. No command,
-evidence validation, completion gate, trusted lock storage, contract amendment,
-or transition to `verified` or `delivered` is implemented yet. Do not rely on
-these primitives to authorize completion. No existing agent is wired to them.
+Run from this configuration repository against a project whose `.delivery/ID` is ignored by Git:
 
-`contract.validate` checks an acceptance index. `freeze` snapshots explicitly
-listed project-relative inputs, including the contents of listed directories;
-list entire acceptance, fixture and runner directories to detect additions there.
-The caller must separately protect and retain the approved lock digest, bind the
-lock to the actual contract and acceptance files, and govern revision changes.
-The helper rejects symlinks in or on the path to protected inputs. `verify`
-compares the snapshot, but cannot protect it from a same-user process or a
-caller that supplies a replacement lock.
+```sh
+python -m delivery.gate freeze ID --root PROJECT --role dev-lead --path tests/acceptance
+python -m delivery.gate gate ID --root PROJECT
+python -m delivery.gate mark-delivered ID --root PROJECT --integration 'PR 42' --artifact .delivery/ID/evidence/integration.json --digest sha256:HASH
+```
 
-`state.locked` is an advisory, nonblocking file lock; callers must hold it for
-every read-modify-write operation. `write` uses atomic replacement. Transitions
-intentionally do not allow verification or delivery until a real completion
-gate and integration checks exist. Retry and repair limits, Git reconciliation,
-state ownership and authorization are not enforced here yet.
+Freeze entire acceptance, fixture and runner directories to detect additions. A replacement lock requires an authorized higher contract revision and a reason; amendment clears active evidence. The gate requires `final_review`, a clean tracked candidate, the matching branch, base and lock, and candidate-bound evidence. It writes `verified_candidate_commit`, contract digest and timestamp atomically only after all checks pass. A second gate invocation is rejected without changing state. `verified` does not mean `delivered`.
 
-An experimental, deliberately non-completing Phase 2 checker is described in [phase2.md](../docs/implementation/phase2.md). It cannot authorize verification.
+Each state `evidence` ID names a JSON file in `.delivery/ID/evidence/`. All manifests use schema version 1 and contain `evidence_id`, `kind`, `candidate_commit`, `branch`, `contract_revision`, `contract_digest` (SHA-256 of canonical acceptance JSON), `evaluator` with nonempty `identity` and `role` (plus `model` and `session` when available), `command`, `working_directory`, `environment`, `suite`, timezone-aware ISO `started_at` and `finished_at`, `duration_seconds`, integer `exit_code`, `findings`, and nonempty `artifacts` (`path` and `digest`). Paths are project-relative and artifacts must be nonempty files under this delivery's evidence directory, with no symlink components. Findings are objects with `severity` (`blocking` or `non-blocking`) and `description`; blocking findings prevent verification.
+
+A `junit` manifest additionally has `check_kind`, `report` (an artifact path), and integer `counts` for `discovered`, `passed`, `failed`, and `skipped`. The gate parses the XML and compares actual testcases with the counts. Testcase names are selectors and must be unique within a suite across all reports. Criteria refer to exact suite and test IDs; a test can satisfy multiple criteria. Optional contract `required_checks` contains objects with `suite`, `test_id`, and `kind`, matched against passing JUnit evidence and its `check_kind`. Required checks default to none. A `manual` manifest needs `criterion`, `reviewer` matching evaluator identity, `observed_at`, and `observed_result: passed`, plus the common hashed artifact. Manual records do not satisfy machine checks.
+
+A `functional-evaluation` manifest requires `result: passed`, `independent: true`, and evaluator role `functional-evaluator`. A `review` manifest requires the same result and independence; review is required unless the contract explicitly sets `code_review_required: false`. Both require the common artifact and no blocking findings. Evidence represents declared identities and results; it is not cryptographic proof that a command ran, that a reviewer was independent, or that an artifact is authentic.
+
+The delivery action revalidates the candidate and evidence and requires a hashed JSON artifact with `identifier` matching `--integration`, `candidate_commit`, `type` (`branch`, `commit`, `pr`, or `integration`), and a nonempty `result` describing the actual integration state, such as `open` or `merged`. It records the result without asserting a merge or deployment. It does not query the remote integration provider.
+
+Locks are advisory; the separate trusted digest is local and can be replaced along with all other files by a same-user process. Shell access can bypass ownership and forge roles, evidence, integration records, or state. This is a consistency gate, not a security sandbox or authenticated audit log. Budgets, safe resume reconciliation and native CLI integration remain unfinished; no agent is yet wired to this gate.

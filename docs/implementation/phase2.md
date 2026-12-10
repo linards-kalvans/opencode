@@ -1,36 +1,7 @@
-# Phase 2 — partial, verification blocked
+# Phase 2B — local verification gate
 
-The local helper is experimental. It does not mark a candidate verified: `gate`
-always exits nonzero after its preliminary checks. Do not use it as an
-acceptance or delivery authorization. Run from this configuration repository:
+The local helper now supports a positive fail-closed verification path and a separate integration record. See [delivery/README.md](../../delivery/README.md) for the manifest contract, commands, limitations and trust boundary. Fixture tests cover real Git candidate identity, protected inputs, JUnit counts and selector results, required checks, manual evidence, independent evaluation and review declarations, and unchanged state on rejected verification. The lock and candidate are checked again after evidence validation. `verified` records the candidate; `delivered` requires separately recorded candidate-bound integration evidence and does not imply a merge or deployment.
 
-```sh
-python -m delivery.gate freeze ID --root /path/to/project --role dev-lead --path tests/acceptance --path fixtures
-python -m delivery.gate gate ID --root /path/to/project
-```
+This is local consistency checking, not authenticated approval, independent execution, or a tamper-proof audit trail. A same-user process can forge state, roles, reports and locks. Protect whole acceptance directories to detect additions. Evidence must be stored outside tracked candidate changes. The test fixtures do not establish native agent orchestration or browser behavior.
 
-The `freeze` command records a snapshot and separate digest under the existing
-`.delivery/ID` directory. Protect entire directories to detect additions; paths
-must exist. A revision increase, authorized index and `--reason` are required
-for replacement; amendment clears active evidence. This is a local consistency
-check, not authenticated approval or an audit log. The role flag is a declaration,
-not an identity check. A same-user process can replace all files or call the
-helper with a different role; stronger isolation requires an external trust
-boundary. The lock binds base and branch, but not the final candidate.
-
-The preliminary gate checks the authorized index, locked input snapshot, Git
-branch/HEAD and tracked cleanliness, JUnit testcase results, and selected
-manifest fields. It does not reliably establish report provenance or test
-execution, review independence, complete required project checks, manual
-acceptance, valid timing, or integration status. Evidence can be forged by a
-same-user process. It deliberately refuses the final transition even when those
-preliminary checks pass. Generated evidence must be ignored by the target Git
-repository; the helper does not configure this.
-
-Still required: authoritative approval and amendment history; candidate-bound
-lock and report ingestion; comprehensive structured evidence and independent
-review validation; budget enforcement and safe resume; verified/delivered
-transitions; comprehensive tests and CLI/status integration. The Phase 1
-handoff matrix remains authoritative; no H criterion is promoted by this partial
-implementation. Browser, live model and permission demonstrations remain Phase 3;
-pilot instructions and rollout remain Phase 4.
+Phase 2C remains: enforce repair and retry budgets, reconcile interrupted work safely on resume, and integrate the helper into native CLI/status and agent workflows. Real runtime permission, delegation and browser demonstrations remain Phase 3; pilots and rollout remain Phase 4. The handoff matrix describes full criteria and retains incomplete statuses where only helper-level behavior is proven.

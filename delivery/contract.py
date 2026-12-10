@@ -49,9 +49,27 @@ def validate(index):
         checks = item.get("checks")
         if not isinstance(checks, list) or not checks:
             raise ContractError(f"{ident}: checks required")
+        check_keys = set()
         for check in checks:
             if not isinstance(check, dict) or any(not isinstance(check.get(key), str) or not check[key].strip() for key in ("suite", "test_id")):
                 raise ContractError(f"{ident}: invalid check reference")
+            key = (check["suite"], check["test_id"])
+            if key in check_keys:
+                raise ContractError(f"{ident}: duplicate check reference")
+            check_keys.add(key)
+    checks = index.get("required_checks", [])
+    if not isinstance(checks, list):
+        raise ContractError("required_checks must be a list")
+    seen_checks = set()
+    for check in checks:
+        if not isinstance(check, dict) or set(check) != {"suite", "test_id", "kind"} or any(not isinstance(check[k], str) or not check[k].strip() for k in check):
+            raise ContractError("invalid required check")
+        key = (check["suite"], check["test_id"], check["kind"])
+        if key in seen_checks:
+            raise ContractError("duplicate required check")
+        seen_checks.add(key)
+    if "code_review_required" in index and type(index["code_review_required"]) is not bool:
+        raise ContractError("code_review_required must be boolean")
     return index
 
 

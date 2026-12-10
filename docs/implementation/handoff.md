@@ -1,8 +1,8 @@
 # Delivery harness handoff — incomplete
 
-Branch `feat/dev-lead-harness`, base `5caa5e1`; retained phase-0 fix `68ad6cb`, baseline note `5ba2923`, contract/state primitives `e86e90d`. Phase 1 adds an opt-in lead, specialists, skills, commands, templates and adapter; see `phase1.md`. This is not a functional autonomous delivery harness. Existing default, agent routing, MCP configuration and unrelated projects remain unchanged. The GPD filter was extended to cover the four new roles. Do not start a pilot until the missing gates and runtime checks are implemented.
+Branch `feat/dev-lead-harness`, base `5caa5e1`; retained phase-0 fix `68ad6cb`, baseline note `5ba2923`, contract/state primitives `e86e90d`. Phase 1 adds an opt-in lead, specialists, skills, commands, templates and adapter; see `phase1.md`. The local Phase 2B gate is implemented and fixture-tested, but this is not yet a functional autonomous delivery harness. Existing default, agent routing, MCP configuration and unrelated projects remain unchanged. The GPD filter was extended to cover the four new roles. Do not start a pilot until the missing gates and runtime checks are implemented.
 
-The primitives validate some acceptance fields, snapshot explicitly protected project paths, reject symlinks, compare locks, and provide advisory locking, atomic state writes and selected transitions. Their README describes the trust and integration limits. A fresh read-only independent review identified and prompted fixes for symlink ancestors and malformed inputs. Remaining review findings: directory roots must be deliberately included to detect additions; a trusted separate lock digest, amendment governance and report-to-selector validation remain unimplemented.
+The primitives validate some acceptance fields, snapshot explicitly protected project paths, reject symlinks, compare locks, and provide advisory locking, atomic state writes and selected transitions. Their README describes the trust and integration limits. A fresh read-only independent review identified and prompted fixes for symlink ancestors and malformed inputs. Directory roots must be deliberately included to detect additions. Phase 2B adds a separate local lock digest, amendment checks and report-to-selector validation; same-user tampering and full amendment governance remain limitations.
 
 ## Checks executed
 
@@ -33,13 +33,13 @@ Statuses apply to the complete required criterion, not merely its implemented po
 | H-02 | blocked | Static allowlist and runtime agent/model registration pass; actual delegation/denial smoke not run. |
 | H-03 | blocked | Scoped rules and GPD hook unit test pass; real tool permission precedence and denial remain untested. Shell can bypass ownership. |
 | H-04 | failed | No approval lifecycle or observed agent behavior. |
-| H-05 | failed | Basic index checks exist; runnable selector/manual validation and integrated approval enforcement absent. |
+| H-05 | failed | The local gate validates selectors, structured manual evidence and declared approval; a complete approval lifecycle and actual runner execution remain unproven. |
 | H-06 | failed | No baseline runner/classification. |
-| H-07 | failed | Snapshot tests cover changes, additions, deletion and symlinks within explicitly protected directories; authoritative lock, amendments and Git diff integration absent. |
+| H-07 | failed | Local lock and amendment checks cover protected snapshots; authenticated authority, amendment history and complete Git diff integration remain unproven. |
 | H-08 | not_run | Snapshot unit test permits an unrelated developer test; full fixture workflow absent. |
-| H-09 | failed | No evidence or candidate validation gate. |
-| H-10 | failed | No completion gate or report parsing. |
-| H-11 | failed | Verification and delivery transitions deliberately unavailable. |
+| H-09 | failed | Local candidate-bound manifests and artifacts are validated; independent provenance and complete runtime execution remain unproven. |
+| H-10 | failed | Local gate parses JUnit and enforces required checks; native orchestration and full end-to-end execution remain unproven. |
+| H-11 | failed | Local verified and delivered transitions are distinct and fixture-tested; remote integration verification and end-to-end workflow remain unproven. |
 | H-12 | failed | State primitive preserves counters across a simulated interruption; Git reconciliation and end-to-end resume absent. |
 | H-13 | failed | Counters stored but budgets and enforcement absent. |
 | H-14 | not_run | Browser and non-browser demonstrations absent. |
@@ -54,4 +54,4 @@ Statuses apply to the complete required criterion, not merely its implemented po
 
 Native edit permissions are not a sandbox: same-user shell processes and the existing filesystem MCP rooted at `/home/linards` can bypass intended ownership restrictions. No claim of tamper-proof isolation is made. Superpowers remains unpinned to preserve existing behavior until compatibility is proven; automatic injection remains unresolved. No model availability beyond listing was verified.
 
-Continue in this worktree: implement and test the trusted lock/amendment lifecycle, candidate and structured-evidence validation, fail-closed gate, budgets and safe resume; establish actual permission/delegation and native command/skill discovery smoke tests; run real browser and CLI fixtures and independent revalidation; pin or safely migrate Superpowers with discovery evidence; finish FK Cēsis and Pacebase pilot instructions. Do not touch those projects for this implementation. Neither pilot has been initialized, so there are no pilot resources to clean up. Preserve the existing default and do not push or merge.
+Continue in this worktree: strengthen authenticated lock/amendment governance, implement budgets and safe resume and integrate the local gate; establish actual permission/delegation and native command/skill discovery smoke tests; run real browser and CLI fixtures and independent revalidation; pin or safely migrate Superpowers with discovery evidence; finish FK Cēsis and Pacebase pilot instructions. Do not touch those projects for this implementation. Neither pilot has been initialized, so there are no pilot resources to clean up. Preserve the existing default and do not push or merge.
