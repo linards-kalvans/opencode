@@ -28,7 +28,7 @@ def git(root, *args):
     result = subprocess.run(['git', '-C', str(root), *args], capture_output=True, text=True)
     if result.returncode:
         raise GateError(f'git {args[0]} failed: {result.stderr.strip()}')
-    return result.stdout.strip()
+    return result.stdout.rstrip('\n')
 
 
 def identity(root, record):

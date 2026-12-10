@@ -324,11 +324,12 @@ def test_identity_rejects_dirty_submodule_even_when_ignored(tmp_path):
     run_git(dependency, 'commit', '-m', 'dependency')
     run_git(tmp_path, '-c', 'protocol.file.allow=always', 'submodule', 'add', str(dependency), 'dep')
     run_git(tmp_path, 'commit', '-m', 'add dependency')
+    record = json.loads((d / 'state.json').read_text())
+    record['git']['candidate_commit'] = run_git(tmp_path, 'rev-parse', 'HEAD')
+    assert gate.identity(tmp_path, record) == record['git']['candidate_commit']
     run_git(tmp_path, 'config', 'submodule.dep.ignore', 'all')
     (tmp_path / 'dep' / 'runtime.py').write_text('ENABLED = False\n')
     assert run_git(tmp_path, 'status', '--porcelain') == ''
-    record = json.loads((d / 'state.json').read_text())
-    record['git']['candidate_commit'] = run_git(tmp_path, 'rev-parse', 'HEAD')
     with pytest.raises(gate.GateError):
         gate.identity(tmp_path, record)
 
