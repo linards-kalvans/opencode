@@ -1,0 +1,78 @@
+import copy
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import pytest
+
+from delivery.contract import ContractError, freeze, validate, verify
+
+
+@pytest.fixture
+def contract():
+    return {"schema_version": 1, "deliverable_id": "example", "contract_revision": 1,
+            "approval_policy": "material", "approval_status": "authorized", "material_ambiguity": False,
+            "criteria": [{"id": "AC-01", "description": "create", "expected": "created",
+                          "interface": "api", "required": True,
+                          "checks": [{"suite": "acceptance", "test_id": "create"}]}]}
+
+
+def test_contract_validation(contract):
+    validate(contract)
+    for change in (lambda x: x.update(approval_status="pending"),
+                   lambda x: x.update(material_ambiguity=True),
+                   lambda x: x["criteria"].append(copy.deepcopy(x["criteria"][0])),
+                   lambda x: x["criteria"][0].update(checks=[]),
+                   lambda x: x["criteria"][0].update(expected="")):
+        value = copy.deepcopy(contract)
+        change(value)
+        with pytest.raises(ContractError):
+            validate(value)
+
+
+def test_lock_detects_changes_additions_deletions_and_allows_developer_tests(tmp_path, contract):
+    protected = tmp_path / "acceptance"
+    protected.mkdir()
+    test = protected / "test.py"
+    test.write_text("assert True\n")
+    lock = freeze(tmp_path, contract, ["acceptance"])
+    (tmp_path / "test_unit.py").write_text("assert True\n")
+    assert verify(tmp_path, contract, lock)
+    for mutation in (lambda: test.write_text("assert False\n"),
+                     lambda: (protected / "extra.py").write_text("pass\n"),
+                     lambda: test.unlink()):
+        mutation()
+        with pytest.raises(ContractError):
+            verify(tmp_path, contract, lock)
+        test.write_text("assert True\n")
+        (protected / "extra.py").unlink(missing_ok=True)
+    contract["contract_revision"] += 1
+    with pytest.raises(ContractError):
+        verify(tmp_path, contract, lock)
+
+
+def test_rejects_escape_and_missing(tmp_path, contract):
+    (tmp_path / "escape").symlink_to(tmp_path.parent)
+    for path in ("../outside", "/etc/passwd", "escape", "missing"):
+        with pytest.raises(ContractError):
+            freeze(tmp_path, contract, [path])
+
+
+def test_rejects_malformed_and_internal_symlink_ancestor(tmp_path, contract):
+    for key, value in (("schema_version", True), ("approval_policy", [])):
+        value_contract = copy.deepcopy(contract)
+        value_contract[key] = value
+        with pytest.raises(ContractError):
+            validate(value_contract)
+    contract["criteria"][0]["interface"] = []
+    with pytest.raises(ContractError):
+        validate(contract)
+    contract["criteria"][0]["interface"] = "api"
+    (tmp_path / "real").mkdir()
+    (tmp_path / "real" / "test.py").write_text("pass")
+    (tmp_path / "link").symlink_to(tmp_path / "real")
+    with pytest.raises(ContractError):
+        freeze(tmp_path, contract, ["link/test.py"])
+    with pytest.raises(ContractError):
+        freeze(tmp_path, contract, [[]])
