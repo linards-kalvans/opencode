@@ -22,4 +22,5 @@ service.json
 
 # Synthetic delivery demonstration evidence
 examples/delivery-demo/.artifacts/
+.delivery/
 .venv/
