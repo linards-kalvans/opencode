@@ -108,6 +108,20 @@ def test_junit_ingestion(tmp_path):
         assert path.read_bytes() == before
 
 
+def test_ingest_accepts_symlinked_project_root(tmp_path):
+    d = setup_delivery(tmp_path)
+    update(d / 'state.json', evidence=[])
+    alias = tmp_path.parent / (tmp_path.name + '-alias')
+    alias.symlink_to(tmp_path, target_is_directory=True)
+    try:
+        manifest = data(d / 'evidence' / 'run.json')
+        manifest['evidence_id'] = 'symlinked-root'
+        operations.ingest(alias, d, manifest)
+        assert data(d / 'state.json')['evidence'] == ['symlinked-root']
+    finally:
+        alias.unlink()
+
+
 @pytest.mark.parametrize('change, message', [('dirty', 'dirty'), ('candidate', 'candidate'), ('lock', 'lock'), ('evidence', 'digest')])
 def test_resume_fails_closed(tmp_path, change, message):
     d = setup_delivery(tmp_path)

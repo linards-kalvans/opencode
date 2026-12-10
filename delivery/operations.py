@@ -105,6 +105,8 @@ def resume(root, directory):
 
 
 def ingest(root, directory, manifest, report=None):
+    root = Path(root).resolve(strict=True)
+    directory = Path(directory).resolve(strict=True)
     path = directory / 'state.json'
     with state.locked(path):
         record = state.read(path)
