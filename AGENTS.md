@@ -52,7 +52,7 @@ This repository stores a personal OpenCode configuration with specialized agents
 ## Agent inventory
 - `dev-quick` — small development tasks and project questions, handled directly without subagents
 - `pm-arch` — software planning and architecture
-- `research-quick` — focused dataset research by one `openai/gpt-6.2-sol` agent
+- `research-quick` — focused dataset research by one `openai/gpt-6.1-terra` agent
 - `research-lead` — deep research supervised by `openai/gpt-6.2-sol`, with lower-tier specialists
 - `data-profiler` — EDA and data quality
 - `stats-researcher` — hypotheses, experiment design, and test selection
@@ -63,7 +63,7 @@ This repository stores a personal OpenCode configuration with specialized agents
 
 ## Development modes
 Select `dev-quick` for code explanations, project questions, bug fixes, and small
-features. It uses `openai/gpt-6.2-sol`, reads and changes code itself, and verifies
+features. It uses `openai/gpt-6.1-terra`, reads and changes code itself, and verifies
 proportionally without delegation or mandatory SDLC phases. Questions alone do
 not trigger edits. Select `pm-arch` for work needing architecture planning and
 coordinated specialist delivery. Neither mode needs routine plan approval.
@@ -96,7 +96,7 @@ status transitions, permissions, and recovery behavior.
 
 ## Research modes
 Select `research-quick` for a focused investigation. It performs analysis and
-reporting itself on `openai/gpt-6.2-sol`; no subagents or recovery delegation.
+reporting itself on `openai/gpt-6.1-terra`; no subagents or recovery delegation.
 Select `research-lead` for deeper work. It uses `openai/gpt-6.2-sol` to plan,
 assign bounded milestones to the existing lower-tier specialist models, inspect
 progress and executed evidence, and keep the user aligned at checkpoints.

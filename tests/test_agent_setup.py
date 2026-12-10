@@ -248,7 +248,8 @@ def test_research_modes_use_requested_models_and_delegation_boundaries() -> None
     for name in ["research-quick", "research-lead"]:
         agent = config["agent"][name]
         assert agent["mode"] == "primary"
-        assert agent["model"] == "openai/gpt-6.2-sol"
+        expected = "openai/gpt-6.2-sol" if name == "research-lead" else "openai/gpt-6.1-terra"
+        assert agent["model"] == expected
         assert parse_frontmatter(AGENT_FILES[name])["model"] == agent["model"]
         assert agent["prompt"] == "{file:./agents/" + name + ".md}"
         assert agent["permission"]["gpd-*"] == "deny"
