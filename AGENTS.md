@@ -51,7 +51,7 @@ This repository stores a personal OpenCode configuration with specialized agents
 
 ## Agent inventory
 - `dev-quick` — small development tasks and project questions, handled directly without subagents
-- `dev-lead` — opt-in acceptance-driven delivery lead (`openai/gpt-6.2-sol`); the mechanical completion gate is not yet implemented
+- `dev-lead` — opt-in acceptance-driven delivery lead (`openai/gpt-6.1-terra`); mechanically gated and verified against the synthetic demo
 - `acceptance-engineer` — acceptance tests and fixtures (`openai/gpt-6.1-terra`)
 - `delivery-engineer` — implementation and developer tests (`opencode-go/deepseek-v4.1-flash`)
 - `functional-evaluator` — independent evidence and defects (`openai/gpt-6.2-sol`)

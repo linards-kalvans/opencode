@@ -21,7 +21,7 @@ def test_primary_and_unchanged_models():
     assert cfg['default_agent'] == 'pm-arch'
     for agent, model in {'dev-quick': 'openai/gpt-6.1-terra', 'pm-arch': 'openai/gpt-6.1-terra',
                          'research-quick': 'openai/gpt-6.1-terra', 'research-lead': 'openai/gpt-6.2-sol',
-                         'dev-lead': 'openai/gpt-6.2-sol'}.items():
+                         'dev-lead': 'openai/gpt-6.1-terra'}.items():
         assert cfg['agent'][agent]['mode'] == 'primary'
         assert cfg['agent'][agent]['model'] == model
     lead = cfg['agent']['dev-lead']['permission']

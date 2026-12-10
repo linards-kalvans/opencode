@@ -12,7 +12,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BIN = sys.argv[1] if len(sys.argv) > 1 else '/home/linards/.opencode/bin/opencode'
-EXPECTED = {'dev-lead': ('primary', 'openai', 'gpt-6.2-sol'),
+EXPECTED = {'dev-lead': ('primary', 'openai', 'gpt-6.1-terra'),
             'acceptance-engineer': ('subagent', 'openai', 'gpt-6.1-terra'),
             'delivery-engineer': ('subagent', 'opencode-go', 'deepseek-v4.1-flash'),
             'functional-evaluator': ('subagent', 'openai', 'gpt-6.2-sol'),
