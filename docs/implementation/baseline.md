@@ -1,0 +1,13 @@
+# Baseline (2026-12-10)
+
+Worktree branch `feat/dev-lead-harness`, base `5caa5e1`, phase-0 model documentation fix `68ad6cb`. Existing `CODEX-TASK.md` and `CODEX-RESULT.md` were untracked and are not part of this change.
+
+`/home/linards/.opencode/bin/opencode --version`: `opencode v2.4.4`. The declared schema is `https://opencode.ai/config.json`. `opencode models` lists `openai/gpt-6.1-terra`, `openai/gpt-6.2-sol`, and `opencode-go/deepseek-v4.1-flash`; listing does not prove provider credentials or successful inference. Default agent is `pm-arch`; `dev-quick`, `pm-arch`, and `research-quick` select Terra, and `research-lead` selects Sol. Existing specialists use Markdown frontmatter; primary modes are also in JSON. Do not duplicate registrations.
+
+`opencode debug config --standalone` from the worktree loaded `/home/linards/.config/opencode/opencode.json` plus `/data/applications/home/linards/.opencode/opencode.json`, not this worktree's root config. `debug agents --standalone` enumerated existing agents with resolved permission lists. These commands do not prove model inference, skill discovery, or an actual denied operation. Future tests must isolate config discovery without restarting the shared service.
+
+`python -m json.tool opencode.json` succeeded; `pytest tests/test_agent_setup.py -q` reported 25 passed. `pytest -q` reported 31 passed and six pre-existing failures in `tests/test_kimaki_healthcheck.py`: four missing `urlopen` monkeypatch targets, one restart call-count mismatch and one cooldown call-count mismatch. These failures are unrelated and remain outside scope.
+
+The unpinned `superpowers@git+https://github.com/obra/superpowers.git` plugin is enabled. Existing software prompts refer to systematic debugging, receiving review, verification and TDD; PM prompt refers to planning and worktrees. `skills/graphify` is the repository's custom skill; `plugin/install.sh` installs TokenScope, not Superpowers. `plugin/gpd-mcp-filter` is enabled. Trello access is denied globally except for `pm-arch`; filesystem MCP is rooted at `/home/linards`. Shell and filesystem MCP may bypass native edit controls. No browser MCP is configured; a `playwright` executable exists, while `require.resolve('@playwright/test')` failed in this worktree. No browser execution is implied.
+
+Automatic Superpowers injection, immutable pin syntax, external skill discovery and per-agent permission precedence require further compatibility testing before changing the working plugin. Do not broaden global permissions, alter Trello mapping, restart the user's service or infer actual model access from model listing.
