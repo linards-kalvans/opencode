@@ -142,3 +142,26 @@ def test_resume_fails_closed(tmp_path, change, message):
     with pytest.raises(ValueError, match=message):
         operations.resume(tmp_path, d)
     assert path.read_bytes() == before
+
+@pytest.mark.parametrize('status', ['implementing', 'paused', 'blocked', 'verified', 'delivered'])
+def test_run_start_rejects_unqualified_status(tmp_path, status):
+    d = setup_delivery(tmp_path)
+    changes = {'status': status}
+    if status in ('paused', 'blocked'):
+        changes.update(previous_status='implementing', blocker='interrupted')
+    update(d / 'state.json', **changes)
+    with pytest.raises(ValueError):
+        operations.account(d, 'run-start', 'second')
+
+
+def test_default_state_write_rejects_terminal_and_status_is_unvalidated(tmp_path):
+    d = setup_delivery(tmp_path)
+    path = d / 'state.json'
+    record = data(path)
+    for status in ('verified', 'delivered'):
+        record['status'] = status
+        with pytest.raises(state.StateError):
+            state.write(path, record)
+    put(path, record)
+    result = subprocess.run([sys.executable, '-m', 'delivery.fallback', 'status', 'example', '--root', str(tmp_path)], cwd=ROOT, capture_output=True, text=True, check=True)
+    assert 'not validated' in json.loads(result.stdout)['validation']

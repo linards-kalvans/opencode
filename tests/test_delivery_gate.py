@@ -35,7 +35,7 @@ def setup_delivery(tmp_path):
     d = tmp_path / '.delivery' / 'example'
     (d / 'evidence').mkdir(parents=True)
     index = {'schema_version': 1, 'deliverable_id': 'example', 'contract_revision': 1,
-             'approval_policy': 'material', 'approval_status': 'authorized', 'material_ambiguity': False,
+             'approval_policy': 'material', 'approval_status': 'authorized', 'material_ambiguity': False, 'protected_inputs': ['acceptance'],
              'criteria': [{'id': 'AC-1', 'description': 'works', 'expected': 'works', 'interface': 'cli',
                            'required': True, 'checks': [{'suite': 'acceptance', 'test_id': 'test_ok'}]}]}
     record = {'schema_version': 1, 'delivery_id': 'example', 'status': 'final_review', 'next_action': 'verify',
@@ -230,3 +230,70 @@ def test_required_check_and_shared_selector(tmp_path):
         update(d / 'evidence' / (name + '.json'), contract_revision=2, contract_digest=contract.digest(contract.canonical(index)))
     result = invoke(tmp_path, 'gate', 'example')
     assert result.returncode == 0, result.stderr
+
+@pytest.mark.parametrize('xml', [
+    '<testsuite><testcase name="test_ok"/><testcase name="extra"><failure/></testcase></testsuite>',
+    '<testsuite><testcase name="test_ok"/><testcase name="extra"><skipped/></testcase></testsuite>',
+    '<testsuite><testcase name="test_ok"/><error/></testsuite>',
+    '<testsuite tests="2"><testcase name="test_ok"/></testsuite>',
+    '<testsuites tests="2"><testsuite tests="1"><testcase name="test_ok"/></testsuite></testsuites>',
+    '<testsuite><testcase name="test_ok"/><testcase name="test_ok"/></testsuite>',
+    '<testsuites><testcase name="test_ok"/></testsuites>',
+])
+def test_junit_rejects_bad_reports_at_gate(tmp_path, xml):
+    d = setup_delivery(tmp_path)
+    report = d / 'evidence' / 'report.xml'
+    report.write_text(xml)
+    for name in ('run', 'evaluation', 'review'):
+        manifest = json.loads((d / 'evidence' / (name + '.json')).read_text())
+        manifest['artifacts'][0]['digest'] = contract.digest(report.read_bytes())
+        if name == 'run':
+            manifest['counts'] = {'discovered': 2, 'passed': 1, 'failed': int('<failure' in xml), 'skipped': int('<skipped' in xml)}
+        put(d / 'evidence' / (name + '.json'), manifest)
+    assert_rejected(tmp_path, d)
+
+
+def test_junit_clean_declared_totals(tmp_path):
+    from delivery import gate
+    report = tmp_path / 'report.xml'
+    report.write_text('<testsuites tests="1" failures="0" errors="0" skipped="0"><testsuite tests="1" failures="0" errors="0" skipped="0"><testcase name="ok"/></testsuite></testsuites>')
+    assert gate.junit(report) == {'ok': 'passed'}
+
+
+@pytest.mark.parametrize('effect', [{'commit': {'status': 'pending'}}, {'commit': {'status': 'unknown'}}, [], {'commit': None}])
+def test_side_effects_block_gate_and_delivery(tmp_path, effect):
+    d = setup_delivery(tmp_path)
+    update(d / 'state.json', side_effects=effect)
+    assert_rejected(tmp_path, d)
+    update(d / 'state.json', side_effects={})
+    assert invoke(tmp_path, 'gate', 'example').returncode == 0
+    update(d / 'state.json', side_effects=effect)
+    artifact = d / 'evidence' / 'integration.json'
+    put(artifact, {'identifier': 'x', 'type': 'commit', 'result': 'done', 'candidate_commit': run_git(tmp_path, 'rev-parse', 'HEAD')})
+    result = invoke(tmp_path, 'mark-delivered', 'example', '--integration', 'x', '--artifact', '.delivery/example/evidence/integration.json', '--digest', contract.digest(artifact.read_bytes()))
+    assert result.returncode != 0
+
+
+@pytest.mark.parametrize('name', ['review', 'evaluation'])
+def test_wrong_independent_role(tmp_path, name):
+    d = setup_delivery(tmp_path)
+    update(d / 'evidence' / (name + '.json'), evaluator={'identity': 'someone', 'role': 'delivery-engineer'})
+    assert_rejected(tmp_path, d)
+
+
+def test_evidence_swap_during_validation_blocks_gate(tmp_path, monkeypatch):
+    from delivery import gate
+    d = setup_delivery(tmp_path)
+    original = gate.locked_inputs
+    calls = 0
+    def swap(root, directory, index, record):
+        nonlocal calls
+        result = original(root, directory, index, record)
+        calls += 1
+        if calls == 2:
+            (d / 'evidence' / 'report.xml').write_text('swapped')
+        return result
+    monkeypatch.setattr(gate, 'locked_inputs', swap)
+    with pytest.raises(ValueError):
+        gate.gate(tmp_path, d)
+    assert json.loads((d / 'state.json').read_text())['status'] == 'final_review'

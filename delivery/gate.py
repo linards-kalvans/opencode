@@ -68,12 +68,39 @@ def junit(path):
     if root.tag not in {'testsuite', 'testsuites'}:
         raise GateError('invalid JUnit root')
     results = {}
-    for case in root.iter('testcase'):
-        name = case.get('name')
-        if not name or name in results:
-            raise GateError('missing or duplicate JUnit test ID')
-        results[name] = ('failed' if any(case.find(tag) is not None for tag in ('failure', 'error'))
-                         else 'skipped' if case.find('skipped') is not None else 'passed')
+    def visit(node):
+        if node.tag not in ('testsuites', 'testsuite'):
+            raise GateError('invalid JUnit suite structure')
+        counts = dict(tests=0, failures=0, errors=0, skipped=0)
+        for child in node:
+            if child.tag in ('testsuite', 'testsuites'):
+                if node.tag == 'testsuite' and child.tag == 'testsuites':
+                    raise GateError('invalid nested JUnit structure')
+                nested = visit(child)
+                for key in counts:
+                    counts[key] += nested[key]
+            elif child.tag == 'testcase' and node.tag == 'testsuite':
+                name = child.get('name')
+                if not nonempty(name) or name in results:
+                    raise GateError('missing or duplicate JUnit test ID')
+                outcomes = [item.tag for item in child if item.tag in ('failure', 'error', 'skipped')]
+                if len(outcomes) > 1 or any(item.tag in ('testcase', 'testsuite', 'testsuites') for item in child):
+                    raise GateError('invalid JUnit testcase structure')
+                outcome = outcomes[0] if outcomes else None
+                results[name] = 'skipped' if outcome == 'skipped' else 'failed' if outcome else 'passed'
+                counts['tests'] += 1
+                if outcome:
+                    counts[{'failure': 'failures', 'error': 'errors', 'skipped': 'skipped'}[outcome]] += 1
+            elif child.tag in ('error', 'failure', 'skipped', 'testcase'):
+                raise GateError('invalid suite-level JUnit outcome or structure')
+            elif child.tag not in ('properties', 'system-out', 'system-err'):
+                raise GateError('invalid JUnit suite child')
+        for key, actual in counts.items():
+            declared = node.get(key)
+            if declared is not None and (not declared.isascii() or not declared.isdigit() or int(declared) != actual):
+                raise GateError(f'inconsistent JUnit {key} total')
+        return counts
+    visit(root)
     if not results:
         raise GateError('zero discovered tests')
     return results
@@ -157,6 +184,8 @@ def evidence(root, directory, index, record, head, require_complete=True):
             if report not in files:
                 raise GateError(f'{ident}: report must be a hashed artifact')
             results = junit(report)
+            if require_complete and any(result != 'passed' for result in results.values()):
+                raise GateError(f'{ident}: JUnit report contains failed or skipped tests')
             counts = {k: list(results.values()).count(k) for k in ('passed', 'failed', 'skipped')}
             counts['discovered'] = len(results)
             declared = manifest.get('counts')
@@ -175,6 +204,8 @@ def evidence(root, directory, index, record, head, require_complete=True):
                     raise GateError(f'{ident}: functional-evaluator role required')
                 evaluation = True
             else:
+                if evaluator['role'] != 'code-reviewer':
+                    raise GateError(f'{ident}: code-reviewer role required')
                 review = True
         elif kind == 'manual':
             criterion = manifest.get('criterion')
@@ -210,15 +241,32 @@ def evidence(root, directory, index, record, head, require_complete=True):
         raise GateError('; '.join(errors))
 
 
+def side_effects(record):
+    effects = record.get('side_effects', {})
+    if not isinstance(effects, dict):
+        raise GateError('invalid side effects')
+    for key, value in effects.items():
+        if not nonempty(key) or not isinstance(value, dict) or value.get('status') not in ('pending', 'complete'):
+            raise GateError(f'invalid side effect: {key}')
+        if value['status'] == 'pending':
+            raise GateError(f'side effect {key} is pending; reconcile manually before retrying')
+    return effects
+
+
 def validate_candidate(root, directory, record):
     index = contract.validate(load(directory / 'acceptance.json'))
     if index['deliverable_id'] != directory.name or record.get('delivery_id') != directory.name:
         raise GateError('delivery ID mismatch')
+    side_effects(record)
     head = identity(root, record)
     locked_inputs(root, directory, index, record)
     evidence(root, directory, index, record, head)
     identity(root, record)
+    if contract.validate(load(directory / 'acceptance.json')) != index:
+        raise GateError('acceptance contract changed during validation')
     locked_inputs(root, directory, index, record)
+    evidence(root, directory, index, record, head)
+    side_effects(record)
     return head, index
 
 
@@ -232,7 +280,7 @@ def gate(root, directory):
         record.update(status='verified', verified_candidate_commit=head,
                       verified_contract_digest=contract.digest(contract.canonical(index)),
                       verified_at=datetime.now(timezone.utc).isoformat(), next_action='Record integration when complete')
-        state.write(path, record)
+        state.write(path, record, allow_terminal=True)
 
 
 def mark_delivered(root, directory, identifier, artifact, digest):
@@ -253,7 +301,9 @@ def mark_delivered(root, directory, identifier, artifact, digest):
             raise GateError('integration evidence must bind identifier, type, result and candidate')
         record.update(status='delivered', integration={'identifier': identifier, 'artifact': artifact, 'digest': digest},
                       delivered_at=datetime.now(timezone.utc).isoformat(), next_action='Delivery recorded')
-        state.write(path, record)
+        validate_candidate(root, directory, record)
+        artifacts(root, directory, [{'path': artifact, 'digest': digest}])
+        state.write(path, record, allow_terminal=True)
 
 
 def atomic_json(path, value):

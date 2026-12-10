@@ -13,7 +13,7 @@ from delivery import contract as contract_module
 @pytest.fixture
 def contract():
     return {"schema_version": 1, "deliverable_id": "example", "contract_revision": 1,
-            "approval_policy": "material", "approval_status": "authorized", "material_ambiguity": False,
+            "approval_policy": "material", "approval_status": "authorized", "material_ambiguity": False, "protected_inputs": ["acceptance"],
             "criteria": [{"id": "AC-01", "description": "create", "expected": "created",
                           "interface": "api", "required": True,
                           "checks": [{"suite": "acceptance", "test_id": "create"}]}]}
@@ -86,3 +86,19 @@ def test_protected_path_accepts_symlinked_project_root(tmp_path):
     alias = tmp_path / "alias"
     alias.symlink_to(real, target_is_directory=True)
     assert contract_module._path(alias, "evidence/report.json") == real.resolve() / "evidence" / "report.json"
+
+
+def test_lock_requires_declared_runner_and_fixture(tmp_path, contract):
+    for name in ('runner.py', 'fixtures/data.json', 'unrelated'):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('fixture')
+    contract['protected_inputs'] = ['runner.py', 'fixtures/data.json']
+    for paths in (['unrelated'], ['runner.py'], ['fixtures']):
+        with pytest.raises(ContractError, match='omits'):
+            freeze(tmp_path, contract, paths)
+    freeze(tmp_path, contract, ['runner.py', 'fixtures'])
+    for paths in ([], ['../runner.py'], ['runner.py', 'runner.py'], ['fixtures/./data.json']):
+        contract['protected_inputs'] = paths
+        with pytest.raises(ContractError):
+            validate(contract)

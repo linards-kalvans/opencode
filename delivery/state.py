@@ -67,8 +67,10 @@ def locked(path):
             fcntl.flock(file, fcntl.LOCK_UN)
 
 
-def write(path, state):
+def write(path, state, *, allow_terminal=False):
     validate(state)
+    if state["status"] in {"verified", "delivered"} and not allow_terminal:
+        raise StateError("terminal state writes require gate authorization")
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temp = tempfile.mkstemp(prefix=".state-", dir=path.parent)

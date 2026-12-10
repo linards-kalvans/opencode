@@ -22,5 +22,8 @@
         }
       ]
     }
+  ],
+  "protected_inputs": [
+    "acceptance"
   ]
 }

@@ -45,6 +45,7 @@ def main():
         state = json.loads((path / 'state.json').read_text())
         acceptance = json.loads((path / 'acceptance.json').read_text())
         print(json.dumps({'delivery_id': ident, 'status': state.get('status'),
+                          'validation': 'recorded status only; not validated',
                           'candidate': state.get('git', {}).get('candidate_commit'),
                           'base': state.get('git', {}).get('base_commit'), 'branch': state.get('git', {}).get('branch'),
                           'contract': state.get('contract'),

@@ -30,6 +30,9 @@ def validate(index):
         raise ContractError("invalid approval policy")
     if index.get("approval_status") != "authorized" or index.get("material_ambiguity") is not False:
         raise ContractError("approval or material decision outstanding")
+    paths = index.get("protected_inputs")
+    if not isinstance(paths, list) or not paths or any(not isinstance(p, str) or not p or Path(p).is_absolute() or any(part in ("..", ".") for part in p.split("/")) or "//" in p or p.endswith("/") for p in paths) or len(paths) != len(set(paths)):
+        raise ContractError("unique safe protected_inputs required")
     criteria = index.get("criteria")
     if not isinstance(criteria, list) or not criteria:
         raise ContractError("criteria required")
@@ -116,6 +119,8 @@ def snapshot(project, paths):
 def freeze(project, index, paths):
     validate(index)
     inputs = snapshot(project, paths)
+    if any(name not in inputs for name in index["protected_inputs"]):
+        raise ContractError("lock omits declared protected input")
     payload = {"schema_version": 1, "contract_revision": index["contract_revision"], "acceptance_digest": digest(canonical(index)), "paths": sorted(paths), "inputs": inputs}
     return {**payload, "digest": digest(canonical(payload))}
 

@@ -29,3 +29,5 @@ The new roles deny Trello, filesystem MCP tools, GPD tools and external-director
 ## Runtime smoke
 
 Run `python tests/runtime_delivery_smoke.py /home/linards/.opencode/bin/opencode`. The script copies the worktree configuration and agent/skill/command/plugin files into temporary XDG locations, supplies `OPENCODE_CONFIG` and `OPENCODE_CONFIG_DIR`, strips API-key environment variables and disables model fetching and updates. It uses only standalone private server calls and removes its temporary files. OpenCode additionally discovers the existing `~/.opencode` source, so this is not a fully hermetic process. It checks the copied config source, default, model/role registration and resolved specialist task deny entries; it does not invoke models or prove actual permission enforcement, skill discovery or native command execution.
+
+The completion gate validates all JUnit cases, totals and side effects; terminal API writes require explicit gate privilege. Status is recorded and unvalidated. Contract-declared protected inputs must all be frozen. Same-user file forgery and concurrent swaps remain outside the trust boundary; no sandbox is provided.

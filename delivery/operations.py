@@ -24,8 +24,20 @@ def account(directory, action, key):
         record = state.read(path)
         ident(key)
         if action == 'run-start':
+            block = record.get('budget_block')
+            if (record['status'] != 'paused' or not isinstance(block, dict) or
+                set(block) != {'limit', 'key'} or block['limit'] != 'max_slices_per_run' or
+                not isinstance(block['key'], str) or not block['key'] or
+                record['run']['slices_completed'] != record['budgets']['max_slices_per_run'] or
+                record.get('blocker') != f"max_slices_per_run exhausted for {block['key']} ({record['run']['slices_completed']}/{record['budgets']['max_slices_per_run']})" or
+                not isinstance(record.get('slices'), list) or
+                any(not isinstance(item, str) or not item for item in record['slices']) or
+                len(set(record['slices'])) != len(record['slices'])):
+                raise state.StateError('run-start requires an exhausted slice-budget pause')
+            check(directory.parent.parent, directory, record)
             history = record.setdefault('run_history', [])
-            if not isinstance(history, list) or key in history or key == record['run']['id']:
+            if (not isinstance(history, list) or any(not isinstance(item, str) or not item for item in history) or
+                len(history) != len(set(history)) or record['run']['id'] in history or key in history or key == record['run']['id']):
                 raise state.StateError('run ID already used or invalid history')
             history.append(record['run']['id'])
             record['run'] = {'id': key, 'slices_completed': 0}
@@ -64,14 +76,7 @@ def check(root, directory, record):
         raise gate.GateError('invalid evidence IDs')
     if ids:
         gate.evidence(root, directory, index, record, head, require_complete=False)
-    effects = record.get('side_effects', {})
-    if not isinstance(effects, dict):
-        raise gate.GateError('invalid side effects')
-    for key, value in effects.items():
-        if not isinstance(value, dict) or value.get('status') not in ('pending', 'complete'):
-            raise gate.GateError(f'invalid side effect: {key}')
-        if value['status'] == 'pending':
-            raise gate.GateError(f'side effect {key} is pending; reconcile manually before retrying')
+    gate.side_effects(record)
     gate.identity(root, record)
     gate.locked_inputs(root, directory, index, record)
     return index, head

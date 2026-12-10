@@ -10,7 +10,8 @@
     "approval_policy",
     "approval_status",
     "material_ambiguity",
-    "criteria"
+    "criteria",
+    "protected_inputs"
   ],
   "properties": {
     "schema_version": {
@@ -137,6 +138,15 @@
     },
     "code_review_required": {
       "type": "boolean"
+    },
+    "protected_inputs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   }
 }
