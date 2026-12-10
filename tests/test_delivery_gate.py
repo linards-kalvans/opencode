@@ -311,6 +311,28 @@ def test_identity_rejects_tracked_changes(tmp_path, change):
         gate.identity(tmp_path, record)
 
 
+def test_identity_rejects_dirty_submodule_even_when_ignored(tmp_path):
+    from delivery import gate
+    d = setup_delivery(tmp_path)
+    dependency = tmp_path.parent / (tmp_path.name + '-dependency')
+    dependency.mkdir()
+    run_git(dependency, 'init', '-b', 'main')
+    run_git(dependency, 'config', 'user.email', 'fixture@example.invalid')
+    run_git(dependency, 'config', 'user.name', 'Fixture')
+    (dependency / 'runtime.py').write_text('ENABLED = True\n')
+    run_git(dependency, 'add', '.')
+    run_git(dependency, 'commit', '-m', 'dependency')
+    run_git(tmp_path, '-c', 'protocol.file.allow=always', 'submodule', 'add', str(dependency), 'dep')
+    run_git(tmp_path, 'commit', '-m', 'add dependency')
+    run_git(tmp_path, 'config', 'submodule.dep.ignore', 'all')
+    (tmp_path / 'dep' / 'runtime.py').write_text('ENABLED = False\n')
+    assert run_git(tmp_path, 'status', '--porcelain') == ''
+    record = json.loads((d / 'state.json').read_text())
+    record['git']['candidate_commit'] = run_git(tmp_path, 'rev-parse', 'HEAD')
+    with pytest.raises(gate.GateError):
+        gate.identity(tmp_path, record)
+
+
 @pytest.mark.parametrize('effect', [{'commit': {'status': 'pending'}}, {'commit': {'status': 'unknown'}}, [], {'commit': None}])
 def test_side_effects_block_gate_and_delivery(tmp_path, effect):
     d = setup_delivery(tmp_path)

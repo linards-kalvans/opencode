@@ -36,10 +36,13 @@ def identity(root, record):
     head = git(root, 'rev-parse', 'HEAD')
     if info.get('candidate_commit') != head or info.get('branch') != git(root, 'branch', '--show-current'):
         raise GateError('candidate or branch does not match HEAD')
-    if git(root, 'status', '--porcelain', '--untracked-files=no'):
+    if git(root, 'status', '--porcelain', '--untracked-files=no', '--ignore-submodules=none'):
         raise GateError('tracked worktree is dirty')
-    if git(root, 'status', '--porcelain', '--untracked-files=all'):
-        raise GateError('worktree contains unignored untracked files')
+    if git(root, 'status', '--porcelain', '--untracked-files=all', '--ignore-submodules=none'):
+        raise GateError('worktree contains unignored untracked files or dirty submodules')
+    for line in git(root, 'submodule', 'status', '--recursive').splitlines():
+        if not line.startswith(' '):
+            raise GateError('uninitialized or modified submodule cannot be verified')
     base = info.get('base_commit')
     if not isinstance(base, str) or git(root, 'rev-parse', '--verify', base + '^{commit}') != base:
         raise GateError('base commit must be a full commit ID')
