@@ -214,9 +214,6 @@
         "edit": "allow",
         "bash": "allow",
         "skill": "allow",
-        "external_directory": {
-          "*": "deny"
-        },
         "filesystem_*": "deny",
         "trello_*": "deny",
         "gpd-*": "deny",

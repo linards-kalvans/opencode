@@ -13,8 +13,6 @@ permission:
     ".delivery/**": deny
     ".delivery/*/handoffs/**": allow
   bash: allow
-  external_directory:
-    "*": deny
   task:
     "*": deny
   "filesystem_*": deny
