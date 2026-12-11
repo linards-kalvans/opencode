@@ -1,7 +1,7 @@
 ---
 description: acceptance-engineer for acceptance-driven delivery
 mode: subagent
-model: openai/gpt-6.1-terra
+model: opencode-go/deepseek-v4.1-flash
 permission:
   edit:
     "*": deny
