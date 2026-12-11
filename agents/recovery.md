@@ -11,6 +11,8 @@ permission:
   read: allow
   edit: allow
   bash: allow
+  external_directory:
+    "*": allow
   task:
     "*": deny
   "gpd-*": deny
